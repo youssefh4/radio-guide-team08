@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script defer src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <style>
     :root {
       --paper: #F2EBDD;
@@ -450,6 +451,70 @@
       font-size: 0.78rem;
       display: block;
       margin-bottom: 0.15rem;
+    }
+
+    /* ================= INTERACTIVE 3D RADIO VIEWER ================= */
+    .viewer3d-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 2rem;
+      box-shadow: 0 10px 28px rgba(32, 59, 48, 0.06);
+    }
+    .viewer3d-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.85rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--paper);
+    }
+    .viewer3d-head h3 {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .viewer3d-hint {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .viewer3d-stage {
+      position: relative;
+      width: 100%;
+      height: 430px;
+      background: radial-gradient(circle at 50% 42%, #FAF4E8 0%, #E4E2D0 100%);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+    .viewer3d-stage:active { cursor: grabbing; }
+    .viewer3d-stage canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+    .viewer3d-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0.75rem 1.15rem;
+      border-top: 1px solid var(--border);
+      background: var(--card);
+    }
+    .viewer3d-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    @media (max-width: 680px) {
+      .viewer3d-stage { height: 320px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .isch-flow { animation: none !important; }
@@ -1767,6 +1832,27 @@
         <h2>Schematic &amp; Enclosure</h2>
       </div>
 
+      <!-- INTERACTIVE 3D RX-03 MK-II RADIO MODEL -->
+      <div class="viewer3d-card anim-item">
+        <div class="viewer3d-head">
+          <h3>Interactive 3D Model — RX-03 MK-II (28.5 × 19.5 × 12.5 cm)</h3>
+          <span class="viewer3d-hint">Drag to rotate 360° · Scroll to zoom · Slide glass lid to inspect internals</span>
+        </div>
+        <div id="radio-3d-stage" class="viewer3d-stage"></div>
+        <div class="viewer3d-controls">
+          <div class="viewer3d-btns">
+            <button id="btn-3d-lid" type="button" class="isch-btn active" onclick="toggle3DLid()">Slide Acrylic Lid Open</button>
+            <button id="btn-3d-spin" type="button" class="isch-btn" onclick="toggle3DSpin()">Auto-Spin: On</button>
+          </div>
+          <div class="viewer3d-btns">
+            <button type="button" class="isch-btn" onclick="set3DView('hero')">3/4 View</button>
+            <button type="button" class="isch-btn" onclick="set3DView('front')">Front</button>
+            <button type="button" class="isch-btn" onclick="set3DView('top')">Top Glass</button>
+            <button type="button" class="isch-btn" onclick="set3DView('back')">Back Schematic</button>
+          </div>
+        </div>
+      </div>
+
       <div class="schematic-block anim-item">
         <div class="schematic-head">
           <h3>Complete Circuit Schematic (M1 – M4 · 28.5 × 12.5 cm)</h3>
@@ -2534,6 +2620,501 @@
         }
       };
     })();
+
+    // ===== 11. Interactive 3D RX-03 MK-II Radio Model (Three.js) =====
+    window.addEventListener('load', function initRadio3D() {
+      const container = document.getElementById('radio-3d-stage');
+      if (!container || typeof THREE === 'undefined') {
+        if (container) container.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-family:var(--mono);font-size:0.82rem;color:var(--muted);">3D WebGL viewer requires an internet connection to load Three.js.</div>';
+        return;
+      }
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(36, container.clientWidth / container.clientHeight, 0.1, 50);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      // Lighting (warm studio + subtle cool fill)
+      scene.add(new THREE.AmbientLight(0xfff7ea, 0.9));
+      const keyLight = new THREE.DirectionalLight(0xfff8ef, 1.15);
+      keyLight.position.set(4.5, 6.5, 5.5);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(1024, 1024);
+      scene.add(keyLight);
+      const fillLight = new THREE.DirectionalLight(0xdce8e0, 0.55);
+      fillLight.position.set(-5, 3, -4);
+      scene.add(fillLight);
+
+      // Ground shadow catcher
+      const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(16, 16),
+        new THREE.ShadowMaterial({ opacity: 0.14 })
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = -0.64;
+      ground.receiveShadow = true;
+      scene.add(ground);
+
+      // Procedural Textures
+      function makeWoodTex() {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        const g = c.getContext('2d');
+        g.fillStyle = '#B89162';
+        g.fillRect(0, 0, 512, 512);
+        for (let y = 0; y < 512; y += 3) {
+          g.fillStyle = y % 6 === 0 ? 'rgba(98,64,34,0.13)' : 'rgba(235,205,160,0.08)';
+          g.fillRect(0, y, 512, 2);
+        }
+        for (let i = 0; i < 18; i++) {
+          g.strokeStyle = 'rgba(84,54,28,0.16)';
+          g.lineWidth = 2 + (i % 3);
+          g.beginPath();
+          const y0 = (i / 18) * 512;
+          g.moveTo(0, y0);
+          g.bezierCurveTo(170, y0 + 14, 340, y0 - 14, 512, y0);
+          g.stroke();
+        }
+        const t = new THREE.CanvasTexture(c);
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        return t;
+      }
+
+      function makeDotBoardTex() {
+        const c = document.createElement('canvas');
+        c.width = 256; c.height = 256;
+        const g = c.getContext('2d');
+        g.fillStyle = '#9D5B2B';
+        g.fillRect(0, 0, 256, 256);
+        g.fillStyle = '#D9A86C';
+        for (let x = 10; x < 256; x += 12) {
+          for (let y = 10; y < 256; y += 12) {
+            g.beginPath();
+            g.arc(x, y, 2.2, 0, Math.PI * 2);
+            g.fill();
+          }
+        }
+        return new THREE.CanvasTexture(c);
+      }
+
+      function makeFrontPanelTex() {
+        const c = document.createElement('canvas');
+        c.width = 1140; c.height = 500;
+        const g = c.getContext('2d');
+        g.fillStyle = '#F4F2EA';
+        g.fillRect(0, 0, 1140, 500);
+        // Crimson corner frame
+        g.strokeStyle = '#C81D25';
+        g.lineWidth = 18;
+        g.strokeRect(18, 18, 1104, 464);
+        // Hazard stripes on left/right/bottom
+        g.fillStyle = '#181818';
+        for (let i = 0; i < 10; i++) {
+          g.fillRect(420 + i * 32, 466, 16, 18);
+          g.fillRect(420 + i * 32, 16, 16, 18);
+        }
+        // Subtle red PCB traces
+        g.strokeStyle = 'rgba(200,29,37,0.35)';
+        g.lineWidth = 2;
+        for (let i = 0; i < 6; i++) {
+          g.beginPath();
+          g.moveTo(260, 290 + i * 16);
+          g.lineTo(410, 290 + i * 16);
+          g.moveTo(730, 220 + i * 20);
+          g.lineTo(960, 220 + i * 20);
+          g.stroke();
+        }
+        // Katakana Title
+        g.fillStyle = '#C81D25';
+        g.font = '900 92px sans-serif';
+        g.textAlign = 'center';
+        g.fillText('ラジオ', 570, 128);
+        g.fillStyle = '#181818';
+        g.font = '700 22px monospace';
+        g.fillText('AUDIO UNIT RX-03 MK-II', 570, 162);
+
+        // Center printed control cluster box
+        g.strokeStyle = '#333';
+        g.lineWidth = 4;
+        g.strokeRect(410, 186, 320, 128);
+        const dialXs = [468, 570, 672];
+        const dialRs = [26, 34, 26];
+        const dialLbls = ['VOL', 'TUNING', 'TONE'];
+        dialXs.forEach((dx, i) => {
+          g.beginPath();
+          g.arc(dx, 252, dialRs[i], 0, Math.PI * 2);
+          g.fillStyle = '#CFCBC0';
+          g.fill();
+          g.lineWidth = 4;
+          g.strokeStyle = '#222';
+          g.stroke();
+          g.fillStyle = '#181818';
+          g.font = '700 13px monospace';
+          g.fillText(dialLbls[i], dx, 208);
+        });
+        g.fillStyle = '#C81D25';
+        g.font = '800 26px sans-serif';
+        g.fillText('音響システム', 570, 362);
+        g.fillStyle = '#333';
+        g.font = '600 15px monospace';
+        g.fillText('MEDIUM-WAVE AM RECEIVER // 560 kHz – 1.80 MHz', 570, 392);
+        // Speaker dial ticks around upper-left speaker
+        g.strokeStyle = '#444';
+        g.lineWidth = 2;
+        g.beginPath();
+        g.arc(205, 170, 118, 0, Math.PI * 2);
+        g.stroke();
+        return new THREE.CanvasTexture(c);
+      }
+
+      function makeSidePanelTex(label, sub) {
+        const c = document.createElement('canvas');
+        c.width = 780; c.height = 500;
+        const g = c.getContext('2d');
+        g.fillStyle = '#F4F2EA';
+        g.fillRect(0, 0, 780, 500);
+        g.strokeStyle = '#C81D25';
+        g.lineWidth = 18;
+        g.strokeRect(18, 18, 744, 464);
+        g.fillStyle = '#181818';
+        for (let i = 0; i < 8; i++) g.fillRect(220 + i * 40, 16, 20, 18);
+        g.strokeStyle = 'rgba(32,59,48,0.28)';
+        g.lineWidth = 2;
+        g.beginPath();
+        g.arc(110, 110, 26, 0, Math.PI * 2);
+        g.moveTo(76, 110); g.lineTo(144, 110);
+        g.moveTo(110, 76); g.lineTo(110, 144);
+        g.stroke();
+        g.fillStyle = '#181818';
+        g.font = '800 32px monospace';
+        g.textAlign = 'center';
+        g.fillText(label, 390, 240);
+        g.fillStyle = '#C81D25';
+        g.font = '700 20px monospace';
+        g.fillText(sub, 390, 282);
+        return new THREE.CanvasTexture(c);
+      }
+
+      // Build Radio Root Group (2.85 W x 1.25 H x 1.95 D)
+      const radio = new THREE.Group();
+      scene.add(radio);
+
+      const W = 2.85, H = 1.25, D = 1.95, T = 0.11;
+      const woodMat = new THREE.MeshStandardMaterial({ map: makeWoodTex(), roughness: 0.78, metalness: 0.04 });
+      const frontMat = new THREE.MeshStandardMaterial({ map: makeFrontPanelTex(), roughness: 0.55 });
+      const leftMat  = new THREE.MeshStandardMaterial({ map: makeSidePanelTex('ANTENNA INPUT PORT', 'RX-03 MK-II // LEFT ACCESS'), roughness: 0.55 });
+      const rightMat = new THREE.MeshStandardMaterial({ map: makeSidePanelTex('INTERNAL ACCESS', 'HIGH VOLTAGE // NA-03'), roughness: 0.55 });
+      const backMat  = new THREE.MeshStandardMaterial({ map: makeSidePanelTex('RX-03 MK-II SCHEMATIC', '28.5 × 12.5 CM REAR PANEL'), roughness: 0.55 });
+
+      // Load real SVG schematic onto back panel texture!
+      const schImg = new Image();
+      schImg.onload = () => {
+        const bc = document.createElement('canvas');
+        bc.width = 1140; bc.height = 500;
+        const bg = bc.getContext('2d');
+        bg.fillStyle = '#F4F3EC';
+        bg.fillRect(0, 0, 1140, 500);
+        bg.drawImage(schImg, 0, 0, 1140, 500);
+        backMat.map = new THREE.CanvasTexture(bc);
+        backMat.needsUpdate = true;
+      };
+      schImg.src = 'images/rx03-full-schematic.svg';
+
+      // Bottom floor
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(W, T, D), woodMat);
+      floor.position.y = -H / 2 + T / 2;
+      floor.castShadow = true; floor.receiveShadow = true;
+      radio.add(floor);
+
+      // Front wall (wood inside, RX-03 front panel outside)
+      const frontWall = new THREE.Mesh(
+        new THREE.BoxGeometry(W, H, T),
+        [woodMat, woodMat, woodMat, woodMat, frontMat, woodMat]
+      );
+      frontWall.position.z = D / 2 - T / 2;
+      frontWall.castShadow = true; frontWall.receiveShadow = true;
+      radio.add(frontWall);
+
+      // Back wall (wood inside, real SVG schematic outside)
+      const backWall = new THREE.Mesh(
+        new THREE.BoxGeometry(W, H, T),
+        [woodMat, woodMat, woodMat, woodMat, woodMat, backMat]
+      );
+      backWall.position.z = -D / 2 + T / 2;
+      backWall.castShadow = true; backWall.receiveShadow = true;
+      radio.add(backWall);
+
+      // Left & Right walls (left slightly shorter on top for sliding glass slot!)
+      const leftWall = new THREE.Mesh(
+        new THREE.BoxGeometry(T, H - 0.05, D - T * 2),
+        [woodMat, leftMat, woodMat, woodMat, woodMat, woodMat]
+      );
+      leftWall.position.set(-W / 2 + T / 2, -0.025, 0);
+      leftWall.castShadow = true;
+      radio.add(leftWall);
+
+      const rightWall = new THREE.Mesh(
+        new THREE.BoxGeometry(T, H, D - T * 2),
+        [rightMat, woodMat, woodMat, woodMat, woodMat, woodMat]
+      );
+      rightWall.position.set(W / 2 - T / 2, 0, 0);
+      rightWall.castShadow = true;
+      radio.add(rightWall);
+
+      // Top wooden rim strips along front, back, right (just like real box!)
+      const rimFront = new THREE.Mesh(new THREE.BoxGeometry(W, 0.055, 0.17), woodMat);
+      rimFront.position.set(0, H / 2 + 0.025, D / 2 - 0.085);
+      radio.add(rimFront);
+      const rimBack = new THREE.Mesh(new THREE.BoxGeometry(W, 0.055, 0.17), woodMat);
+      rimBack.position.set(0, H / 2 + 0.025, -D / 2 + 0.085);
+      radio.add(rimBack);
+      const rimRight = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.055, D - 0.34), woodMat);
+      rimRight.position.set(W / 2 - 0.085, H / 2 + 0.025, 0);
+      radio.add(rimRight);
+
+      // Real 3D Protruding Black Moving-Coil Speaker on Front-Left!
+      const spkGroup = new THREE.Group();
+      spkGroup.position.set(-0.91, 0.21, D / 2 + 0.03);
+      const spkOuter = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.28, 0.30, 0.09, 32),
+        new THREE.MeshStandardMaterial({ color: 0x161618, roughness: 0.35, metalness: 0.3 })
+      );
+      spkOuter.rotation.x = Math.PI / 2;
+      spkGroup.add(spkOuter);
+      const spkDome = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+        new THREE.MeshStandardMaterial({ color: 0x242428, roughness: 0.25, metalness: 0.45 })
+      );
+      spkDome.rotation.x = Math.PI / 2;
+      spkDome.position.z = 0.02;
+      spkGroup.add(spkDome);
+      radio.add(spkGroup);
+
+      // === INTERIOR ELECTRONICS (Matching your exact inside photos!) ===
+      const floorY = -H / 2 + T;
+
+      // 1. Two Blue GP AA Battery Packs on Left Interior
+      const holderMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.6 });
+      const aaBlueMat = new THREE.MeshStandardMaterial({ color: 0x1967B2, roughness: 0.3, metalness: 0.35 });
+      const aaCapMat  = new THREE.MeshStandardMaterial({ color: 0xd4d8dc, roughness: 0.25, metalness: 0.8 });
+
+      function addBatteryPack(x, z, count, horiz) {
+        const g = new THREE.Group();
+        const bw = horiz ? 0.56 : count * 0.16 + 0.06;
+        const bd = horiz ? count * 0.16 + 0.06 : 0.56;
+        const base = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.16, bd), holderMat);
+        base.position.y = 0.08;
+        g.add(base);
+        for (let i = 0; i < count; i++) {
+          const cell = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.48, 16), aaBlueMat);
+          const cap  = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.51, 12), aaCapMat);
+          const offset = (i - (count - 1) / 2) * 0.15;
+          if (horiz) {
+            cell.rotation.z = Math.PI / 2; cap.rotation.z = Math.PI / 2;
+            cell.position.set(0, 0.11, offset); cap.position.set(0, 0.11, offset);
+          } else {
+            cell.rotation.x = Math.PI / 2; cap.rotation.x = Math.PI / 2;
+            cell.position.set(offset, 0.11, 0); cap.position.set(offset, 0.11, 0);
+          }
+          g.add(cell); g.add(cap);
+        }
+        g.position.set(x, floorY, z);
+        radio.add(g);
+      }
+      addBatteryPack(-0.98, 0.38, 3, false);  // 3xAA 4.5V pack
+      addBatteryPack(-0.92, -0.36, 4, true);  // 4xAA 6V pack
+
+      // 2. Two Brown Perforated Dot Boards side-by-side
+      const boardMat = new THREE.MeshStandardMaterial({ map: makeDotBoardTex(), roughness: 0.65 });
+      const board1 = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.035, 1.38), boardMat);
+      board1.position.set(-0.08, floorY + 0.02, 0.02);
+      radio.add(board1);
+
+      const board2 = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.035, 1.38), boardMat);
+      board2.position.set(0.82, floorY + 0.02, 0.02);
+      radio.add(board2);
+
+      // White Square Variable Tuning Capacitor on Center Board
+      const capMat = new THREE.MeshStandardMaterial({ color: 0xeae8e0, roughness: 0.35 });
+      const tuneCap = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.24), capMat);
+      tuneCap.position.set(-0.08, floorY + 0.12, 0.06);
+      radio.add(tuneCap);
+      const tuneShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.1, 14), aaCapMat);
+      tuneShaft.position.set(-0.08, floorY + 0.24, 0.06);
+      radio.add(tuneShaft);
+
+      // LM358 (8-pin) & LM339 (14-pin) DIP ICs + Silver Zero Pot on M4 Board
+      const icMat = new THREE.MeshStandardMaterial({ color: 0x17171a, roughness: 0.4 });
+      const lm358 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.07, 0.20), icMat);
+      lm358.position.set(0.66, floorY + 0.07, 0.34);
+      radio.add(lm358);
+      const lm339 = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.07, 0.34), icMat);
+      lm339.position.set(0.76, floorY + 0.07, -0.26);
+      radio.add(lm339);
+
+      const potBody = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.12, 20), aaCapMat);
+      potBody.position.set(0.95, floorY + 0.09, 0.26);
+      radio.add(potBody);
+
+      // Red Reference LED + 4 Glowing Signal Meter LEDs (2 Green + 2 Blue like your real photo!)
+      const ledDefs = [
+        { x: 0.96, z: 0.02,  c: 0xd93829 }, // Red ref LED
+        { x: 0.96, z: -0.18, c: 0x16a34a }, // Green LED 1
+        { x: 0.96, z: -0.32, c: 0x16a34a }, // Green LED 2
+        { x: 0.64, z: -0.16, c: 0x2563eb }, // Blue LED 3
+        { x: 0.64, z: -0.30, c: 0x2563eb }, // Blue LED 4
+      ];
+      const ledMats = [];
+      ledDefs.forEach(d => {
+        const m = new THREE.MeshStandardMaterial({ color: d.c, emissive: d.c, emissiveIntensity: 0.75, roughness: 0.2 });
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 12), m);
+        bulb.position.set(d.x, floorY + 0.09, d.z);
+        radio.add(bulb);
+        ledMats.push(m);
+      });
+
+      // 3. Black Taped Antenna Coil Rod along the Inner Front Wall
+      const rodMat = new THREE.MeshStandardMaterial({ color: 0x151517, roughness: 0.5 });
+      const tapeMat = new THREE.MeshStandardMaterial({ color: 0xf4f3ec, roughness: 0.7 });
+      const coilRod = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 1.55, 18), rodMat);
+      coilRod.rotation.z = Math.PI / 2;
+      coilRod.position.set(0.28, 0.14, D / 2 - T - 0.09);
+      radio.add(coilRod);
+      [-0.45, -0.12, 0.22, 0.55].forEach(tx => {
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.14, 16), tapeMat);
+        band.rotation.z = Math.PI / 2;
+        band.position.set(0.28 + tx, 0.14, D / 2 - T - 0.09);
+        radio.add(band);
+      });
+
+      // 4. Colorful Curved Jumper Wires
+      const wirePaths = [
+        { pts: [[-0.85, floorY+0.15, 0.25], [-0.35, 0.12, 0.22], [-0.05, floorY+0.12, 0.15]], color: 0x7c3aed },
+        { pts: [[-0.78, floorY+0.15, -0.22], [-0.15, 0.18, -0.15], [0.66, floorY+0.1, 0.25]], color: 0xf97316 },
+        { pts: [[-0.08, floorY+0.15, 0.08], [0.35, 0.08, 0.45], [0.28, 0.12, D/2 - T - 0.1]], color: 0xf4f3ec },
+        { pts: [[-0.75, floorY+0.15, -0.35], [0.05, 0.24, -0.45], [0.76, floorY+0.1, -0.25]], color: 0x2563eb },
+        { pts: [[-0.82, floorY+0.16, -0.12], [-0.28, 0.22, -0.05], [0.18, floorY+0.08, -0.28]], color: 0xeab308 }
+      ];
+      wirePaths.forEach(w => {
+        const curve = new THREE.CatmullRomCurve3(w.pts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+        const tube = new THREE.Mesh(
+          new THREE.TubeGeometry(curve, 18, 0.014, 6, false),
+          new THREE.MeshStandardMaterial({ color: w.color, roughness: 0.45 })
+        );
+        radio.add(tube);
+      });
+
+      // 5. Sliding Clear Acrylic / Glass Top Lid!
+      const lidGroup = new THREE.Group();
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.24,
+        roughness: 0.08,
+        metalness: 0.1,
+        transmission: 0.4
+      });
+      const lidMesh = new THREE.Mesh(new THREE.BoxGeometry(W - 0.04, 0.022, D - 0.16), glassMat);
+      lidGroup.add(lidMesh);
+      const lidEdges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(W - 0.04, 0.022, D - 0.16)),
+        new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.65 })
+      );
+      lidGroup.add(lidEdges);
+      lidGroup.position.set(0, H / 2 - 0.015, 0);
+      radio.add(lidGroup);
+
+      // Orbit & Lid Animation State
+      let rotY = -0.52, rotX = 0.46, targetRotY = -0.52, targetRotX = 0.46;
+      let camDist = 5.6, targetDist = 5.6;
+      let lidOpen = false, lidX = 0;
+      let autoSpin = !prefersReducedMotion;
+      let dragging = false, lastX = 0, lastY = 0;
+
+      const stageEl = renderer.domElement;
+      stageEl.addEventListener('pointerdown', e => {
+        dragging = true;
+        autoSpin = false;
+        document.getElementById('btn-3d-spin').textContent = 'Auto-Spin: Off';
+        lastX = e.clientX; lastY = e.clientY;
+        stageEl.setPointerCapture(e.pointerId);
+      });
+      stageEl.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        targetRotY += (e.clientX - lastX) * 0.0085;
+        targetRotX = Math.max(-0.2, Math.min(1.42, targetRotX + (e.clientY - lastY) * 0.0075));
+        lastX = e.clientX; lastY = e.clientY;
+      });
+      const stopDrag = () => { dragging = false; };
+      stageEl.addEventListener('pointerup', stopDrag);
+      stageEl.addEventListener('pointercancel', stopDrag);
+      stageEl.addEventListener('wheel', e => {
+        e.preventDefault();
+        targetDist = Math.max(3.4, Math.min(8.2, targetDist + e.deltaY * 0.003));
+      }, { passive: false });
+
+      window.toggle3DLid = function () {
+        lidOpen = !lidOpen;
+        const btn = document.getElementById('btn-3d-lid');
+        btn.textContent = lidOpen ? 'Close Acrylic Lid' : 'Slide Acrylic Lid Open';
+        btn.classList.toggle('active', !lidOpen);
+      };
+
+      window.toggle3DSpin = function () {
+        autoSpin = !autoSpin;
+        document.getElementById('btn-3d-spin').textContent = autoSpin ? 'Auto-Spin: On' : 'Auto-Spin: Off';
+      };
+
+      window.set3DView = function (view) {
+        autoSpin = false;
+        document.getElementById('btn-3d-spin').textContent = 'Auto-Spin: Off';
+        if (view === 'hero')  { targetRotY = -0.52; targetRotX = 0.46; targetDist = 5.6; }
+        if (view === 'front') { targetRotY = 0.0;   targetRotX = 0.12; targetDist = 5.0; }
+        if (view === 'top')   { targetRotY = 0.0;   targetRotX = 1.32; targetDist = 5.2; }
+        if (view === 'back')  { targetRotY = Math.PI; targetRotX = 0.14; targetDist = 5.0; }
+      };
+
+      window.addEventListener('resize', () => {
+        const w = container.clientWidth, h = container.clientHeight;
+        if (!w || !h) return;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      });
+
+      let t3d = 0;
+      function render3D() {
+        requestAnimationFrame(render3D);
+        t3d += 0.025;
+        if (autoSpin && !dragging) targetRotY += 0.0045;
+
+        rotY += (targetRotY - rotY) * 0.1;
+        rotX += (targetRotX - rotX) * 0.1;
+        camDist += (targetDist - camDist) * 0.1;
+
+        const targetLidX = lidOpen ? -2.05 : 0;
+        lidX += (targetLidX - lidX) * 0.1;
+        lidGroup.position.x = lidX;
+
+        // Subtle live pulse on interior meter LEDs
+        ledMats.forEach((m, idx) => {
+          if (idx === 0) return; // red ref stays steady
+          const wave = (Math.sin(t3d * 1.1) + 1) * 2.2;
+          m.emissiveIntensity = wave > idx * 0.95 ? 1.1 : 0.15;
+        });
+
+        camera.position.x = Math.sin(rotY) * Math.cos(rotX) * camDist;
+        camera.position.y = Math.sin(rotX) * camDist;
+        camera.position.z = Math.cos(rotY) * Math.cos(rotX) * camDist;
+        camera.lookAt(0, -0.05, 0);
+        renderer.render(scene, camera);
+      }
+      render3D();
+    });
   </script>
 </body>
 </html>
