@@ -1042,8 +1042,20 @@
     .team-grid .img-frame {
       height: 250px;
     }
-    .team-grid .img-frame img {
+    .team-grid .img-frame img,
+    .team-grid .img-frame video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       object-position: center 20%;
+      display: block;
+    }
+    .team-grid .img-frame.video-tile {
+      cursor: default;
+      background: #141413;
+    }
+    .team-grid .img-frame.video-tile:hover {
+      transform: none;
     }
     .thanks-note {
       background: var(--card);
@@ -1579,27 +1591,26 @@
       <div class="video-grid">
         <div class="video-box anim-item">
           <video id="main-reel" controls playsinline preload="auto">
-            <source src="images/reel-final-radio.webm" type="video/webm">
-            <source src="images/reel-final-radio.mp4" type="video/mp4">
+            <source src="images/reel-bench-1.webm" type="video/webm">
+            <source src="images/reel-bench-1.mp4" type="video/mp4">
             Your browser does not support embedded video.
           </video>
           <div class="reel-bar-wrap">
             <div id="reel-track" class="pill-track reel-track">
               <span id="reel-pill" class="sliding-pill" aria-hidden="true"></span>
-              <button type="button" class="reel-btn active" onclick="switchReel('images/reel-final-radio.mp4', 'Final assembled RX-03 MK-II receiver demonstration.', this)">Final Radio</button>
-              <button type="button" class="reel-btn" onclick="switchReel('images/reel-bench-1.mp4', 'Lab bench audio test (Take A).', this)">Bench Test A</button>
+              <button type="button" class="reel-btn active" onclick="switchReel('images/reel-bench-1.mp4', 'Lab bench audio test (Take A).', this)">Bench Test A</button>
               <button type="button" class="reel-btn" onclick="switchReel('images/reel-bench-2.mp4', 'Lab bench audio test (Take B).', this)">Bench Test B</button>
               <button type="button" class="reel-btn" onclick="switchReel('images/radio-demo.mp4', 'First audio test after soldering the dot boards.', this)">First Sound</button>
             </div>
           </div>
-          <figcaption id="reel-caption">Final assembled RX-03 MK-II receiver demonstration.</figcaption>
+          <figcaption id="reel-caption">Lab bench audio test (Take A).</figcaption>
         </div>
 
         <figure class="clean-fig anim-item">
           <div class="img-frame" style="aspect-ratio:4/3;" onclick="openLightboxImg(this)">
             <img src="images/m3-soldered-boards.jpg" alt="Soldered Board 1', LM386 Audio Board, 4xAA pack, and M1 coil">
           </div>
-          <figcaption>Permanent soldered RF and LM386 audio dot boards with isolated battery packs.</figcaption>
+          <figcaption>Soldered Board 1′ (brown), LM386 audio board (green), 4×AA pack, and M1 coil.</figcaption>
         </figure>
       </div>
 
@@ -2003,10 +2014,14 @@
           <figcaption>Soldering the dot boards and checking rails.</figcaption>
         </figure>
         <figure class="clean-fig anim-item">
-          <div class="img-frame" onclick="openLightboxImg(this)">
-            <img src="images/bts-desk-fuel.jpg" alt="Late-night desk build session with both soldered radio boards">
+          <div class="img-frame video-tile">
+            <video controls playsinline preload="metadata">
+              <source src="images/reel-final-radio.webm" type="video/webm">
+              <source src="images/reel-final-radio.mp4" type="video/mp4">
+              Your browser does not support embedded video.
+            </video>
           </div>
-          <figcaption>Late-night assembly and final board wiring.</figcaption>
+          <figcaption>Celebrating outside with the completed RX-03 MK-II.</figcaption>
         </figure>
       </div>
     </section>
