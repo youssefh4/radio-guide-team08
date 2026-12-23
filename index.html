@@ -516,6 +516,123 @@
     @media (max-width: 680px) {
       .viewer3d-stage { height: 320px; }
     }
+
+    /* ================= ORBIT IMAGES (REACT BITS PORT) ================= */
+    .orbit-showcase {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.35rem 1rem 1.1rem;
+      margin-bottom: 2rem;
+      overflow: hidden;
+    }
+    .orbit-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+    }
+    .orbit-container {
+      position: relative;
+      margin-left: auto;
+      margin-right: auto;
+      isolation: isolate;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .orbit-container[data-draggable] {
+      cursor: grab;
+      touch-action: pan-y pinch-zoom;
+    }
+    .orbit-container[data-dragging],
+    .orbit-container[data-dragging] * {
+      cursor: grabbing;
+    }
+    .orbit-path-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .orbit-item {
+      position: absolute;
+      top: 0;
+      left: 0;
+      will-change: transform, opacity;
+    }
+    .orbit-container[data-intro] .orbit-item {
+      opacity: 0;
+    }
+    .orbit-item[data-clickable] {
+      cursor: pointer;
+    }
+    .orbit-item-inner {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: var(--orbit-radius, 12px);
+      border: 1.5px solid var(--card);
+      box-shadow: 0 calc(var(--orbit-shadow, 0.35) * 16px) calc(var(--orbit-shadow, 0.35) * 36px)
+        rgba(32, 59, 48, calc(var(--orbit-shadow, 0.35) * 0.48));
+      transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .orbit-item:hover .orbit-item-inner,
+    .orbit-item:focus-visible .orbit-item-inner {
+      transform: scale(var(--orbit-hover-scale, 1.08));
+    }
+    .orbit-item:focus-visible { outline: none; }
+    .orbit-item:focus-visible .orbit-item-inner {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 3px;
+    }
+    .orbit-image {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+    .orbit-center-content {
+      position: absolute;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+    .orbit-center-content > * { pointer-events: auto; }
+    .orbit-center-title {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(1.9rem, 4.2vw, 3rem);
+      line-height: 1;
+      margin: 0;
+      color: var(--ink);
+    }
+    .orbit-center-sub {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--cobalt);
+      margin-top: 0.35rem;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .orbit-item-inner { transition: none; }
+    }
     @media (prefers-reduced-motion: reduce) {
       .isch-flow { animation: none !important; }
     }
@@ -1890,6 +2007,39 @@
         </div>
       </div>
 
+      <!-- ORBIT IMAGES — FINISHED RADIO PHOTO ORBIT -->
+      <div class="orbit-showcase anim-item">
+        <div
+          id="radio-orbit"
+          class="orbit-container"
+          style="width:100%;max-width:860px;aspect-ratio:2.65;--orbit-radius:12%;--orbit-shadow:0.42;--orbit-hover-scale:1.1;"
+          data-intro=""
+          data-draggable=""
+        >
+          <svg class="orbit-path-svg" data-orbit-svg="" preserveAspectRatio="none" style="z-index:0;" aria-hidden="true">
+            <path data-orbit-path="" data-orbit-stroke="" d="" fill="none" stroke="rgba(182,78,56,0.34)" stroke-linecap="round"></path>
+          </svg>
+          <svg class="orbit-path-svg" data-orbit-svg="" preserveAspectRatio="none" style="z-index:105;" aria-hidden="true">
+            <defs>
+              <clipPath id="radio-orbit-clip" clipPathUnits="userSpaceOnUse">
+                <rect data-orbit-clip=""></rect>
+              </clipPath>
+            </defs>
+            <g clip-path="url(#radio-orbit-clip)">
+              <path data-orbit-stroke="" d="" fill="none" stroke="rgba(182,78,56,0.34)" stroke-linecap="round"></path>
+            </g>
+          </svg>
+          <div class="orbit-center-content" data-orbit-center="">
+            <h3 class="orbit-center-title">RX-03 MK-II</h3>
+            <span class="orbit-center-sub">Hardware Close-Ups · Drag to Spin</span>
+          </div>
+        </div>
+        <div class="orbit-meta-bar">
+          <span id="orbit-caption">Drag or swipe sideways to spin the build gallery — click any photo to bring it forward.</span>
+          <button id="orbit-zoom-btn" type="button" class="btn btn-quiet" onclick="zoomActiveOrbitPhoto()">Inspect Photo ↗</button>
+        </div>
+      </div>
+
       <div class="schematic-block anim-item">
         <div class="schematic-head">
           <h3>Complete Circuit Schematic (M1 – M4 · 28.5 × 12.5 cm)</h3>
@@ -3164,6 +3314,331 @@
       }
       render3D();
     });
+
+    // ===== 12. OrbitImages 3D Depth-Layered Photo Gallery (React Bits Port) =====
+    (function initOrbitImages() {
+      const root = document.getElementById('radio-orbit');
+      if (!root) return;
+
+      const orbitData = [
+        { src: 'images/radio-orbit-1.jpg', alt: 'RX-03 MK-II finished front panel with mounted 8 Ω speaker and control graphics' },
+        { src: 'images/radio-orbit-2.jpg', alt: 'Sliding clear acrylic glass top lid pulled halfway open' },
+        { src: 'images/radio-orbit-3.jpg', alt: 'Top-down interior view — dual GP AA battery packs, Board 1′, and M4 LED board' },
+        { src: 'images/radio-orbit-4.jpg', alt: 'Three-quarter view of the wooden frame and glass top' },
+        { src: 'images/radio-orbit-5.jpg', alt: 'Close-up of the taped antenna coil rod mounted inside the wooden enclosure' },
+        { src: 'images/radio-orbit-6.jpg', alt: 'Full acrylic lid slid out to the left for internal access' },
+        { src: 'images/radio-orbit-7.jpg', alt: 'Rear-to-front top view showing LM358, LM339, LEDs, and battery packs inside' }
+      ];
+
+      let activeOrbitIdx = 0;
+      window.zoomActiveOrbitPhoto = function () {
+        const item = orbitData[activeOrbitIdx] || orbitData[0];
+        document.getElementById('lb-title').textContent = item.alt;
+        document.getElementById('lb-img').src = item.src;
+        lbZoom = 72;
+        document.getElementById('lb-img').style.width = lbZoom + 'vw';
+        document.getElementById('lightbox').classList.add('open');
+      };
+
+      const cfg = {
+        baseWidth: 860,
+        radiusX: 345,
+        radiusY: 90,
+        rotation: -8,
+        duration: 30,
+        itemSize: 112,
+        direction: 'normal',
+        fill: true,
+        pathWidth: 1.8,
+        pathDash: 0,
+        depth: 0.62,
+        hoverScale: 1.1,
+        hoverSpeed: 0.25,
+        draggable: true,
+        clickToFront: true,
+        alignToPath: false,
+        intro: true
+      };
+
+      const cx0 = cfg.baseWidth / 2;
+      const ellipseD = `M ${cx0 - cfg.radiusX} ${cx0} A ${cfg.radiusX} ${cfg.radiusY} 0 1 0 ${cx0 + cfg.radiusX} ${cx0} A ${cfg.radiusX} ${cfg.radiusY} 0 1 0 ${cx0 - cfg.radiusX} ${cx0}`;
+      root.querySelectorAll('[data-orbit-stroke]').forEach(p => {
+        p.setAttribute('d', ellipseD);
+        p.setAttribute('transform', `rotate(${cfg.rotation} ${cx0} ${cx0})`);
+      });
+
+      const centerEl = root.querySelector('[data-orbit-center]');
+      orbitData.forEach((img, idx) => {
+        const div = document.createElement('div');
+        div.className = 'orbit-item';
+        div.setAttribute('data-orbit-item', String(idx));
+        div.setAttribute('data-clickable', '');
+        div.setAttribute('role', 'button');
+        div.setAttribute('tabindex', '0');
+        div.setAttribute('aria-label', img.alt);
+        div.innerHTML = `<div class="orbit-item-inner"><img src="${img.src}" alt="${img.alt}" draggable="false" decoding="async" class="orbit-image"></div>`;
+        root.insertBefore(div, centerEl);
+      });
+
+      const SAMPLES = 720, FRONT_GROW = 0.3, BACK_SHRINK = 0.45, BACK_DIM = 0.55;
+      const INTRO_SPREAD = 1.3, INTRO_FADE = 0.45, DRAG_THRESHOLD = 5;
+      const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+      const wrapSigned = v => v - Math.round(v);
+      const easeOutQuint = t => 1 - Math.pow(1 - t, 5);
+      const query = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+      const st = {
+        lut: null, length: 0, front: 0, yMid: 0, yHalf: 1, bbox: [0, 0, 1, 1],
+        width: 0, height: 0, scale: 0, size: 0,
+        items: Array.from(root.querySelectorAll('[data-orbit-item]')).map(el => ({ el, t: '', o: '', z: '' })),
+        strokes: Array.from(root.querySelectorAll('[data-orbit-stroke]')),
+        lap: 0, manual: 0, glide: 0, speed: query && query.matches ? 0 : 1,
+        drag: null, seek: null, hovered: false, hoverIndex: -1, suppressUntil: 0,
+        introStart: -1, introDone: !cfg.intro,
+        visible: typeof IntersectionObserver === 'undefined',
+        reduced: !!(query && query.matches), raf: 0, last: 0
+      };
+
+      const build = () => {
+        const path = root.querySelector('[data-orbit-path]');
+        const length = path ? path.getTotalLength() : 0;
+        if (!length || !isFinite(length)) return;
+        const lut = new Float32Array(SAMPLES * 2);
+        const rad = (cfg.rotation * Math.PI) / 180, cos = Math.cos(rad), sin = Math.sin(rad);
+        let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, front = 0;
+        for (let i = 0; i < SAMPLES; i++) {
+          const pt = path.getPointAtLength((i / SAMPLES) * length);
+          const dx = pt.x - cx0, dy = pt.y - cx0;
+          const x = cx0 + dx * cos - dy * sin;
+          const y = cx0 + dx * sin + dy * cos;
+          lut[i * 2] = x; lut[i * 2 + 1] = y;
+          x0 = Math.min(x0, x); x1 = Math.max(x1, x);
+          y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+          if (y > lut[front * 2 + 1] + 1e-6) front = i;
+        }
+        st.lut = lut; st.length = length; st.front = front / SAMPLES;
+        st.yMid = (y0 + y1) / 2; st.yHalf = Math.max(1e-3, (y1 - y0) / 2);
+        const margin = (cfg.itemSize / 2) * (1 + cfg.depth * FRONT_GROW) * cfg.hoverScale + 4;
+        st.bbox = [x0 - margin, y0 - margin, x1 + margin, y1 + margin];
+        root.style.aspectRatio = String((x1 - x0 + margin * 2) / (y1 - y0 + margin * 2));
+      };
+
+      const applyDash = reveal => {
+        for (const stroke of st.strokes) {
+          if (reveal < 1) {
+            stroke.style.strokeDasharray = `${st.length} ${st.length}`;
+            stroke.style.strokeDashoffset = String(st.length * (1 - reveal));
+          } else {
+            stroke.style.strokeDasharray = '';
+            stroke.style.strokeDashoffset = '';
+          }
+        }
+      };
+
+      const layout = () => {
+        st.width = root.clientWidth; st.height = root.clientHeight;
+        if (!st.lut || !st.width || !st.height) return;
+        const [bx0, by0, bx1, by1] = st.bbox;
+        const scale = Math.min(st.width / (bx1 - bx0), st.height / (by1 - by0));
+        st.scale = scale > 0 && isFinite(scale) ? scale : 0;
+        st.size = cfg.itemSize * st.scale;
+        for (const it of st.items) { it.el.style.width = `${st.size}px`; it.el.style.height = `${st.size}px`; }
+        if (!st.scale) return;
+        const vw = st.width / st.scale, vh = st.height / st.scale;
+        const cx = (bx0 + bx1) / 2, cy = (by0 + by1) / 2;
+        root.querySelectorAll('[data-orbit-svg]').forEach(svg => {
+          svg.setAttribute('viewBox', `${cx - vw / 2} ${cy - vh / 2} ${vw} ${vh}`);
+        });
+        const clip = root.querySelector('[data-orbit-clip]');
+        if (clip) {
+          clip.setAttribute('x', String(cx - vw)); clip.setAttribute('y', String(st.yMid));
+          clip.setAttribute('width', String(vw * 2)); clip.setAttribute('height', String(vh * 2));
+        }
+        for (const stroke of st.strokes) stroke.style.strokeWidth = String(cfg.pathWidth / st.scale);
+        applyDash(1);
+      };
+
+      const sample = u => {
+        const f = (((u % 1) + 1) % 1) * SAMPLES;
+        const i0 = Math.floor(f) % SAMPLES, i1 = (i0 + 1) % SAMPLES, t = f - Math.floor(f);
+        return [st.lut[i0 * 2] + (st.lut[i1 * 2] - st.lut[i0 * 2]) * t, st.lut[i0 * 2 + 1] + (st.lut[i1 * 2 + 1] - st.lut[i0 * 2 + 1]) * t];
+      };
+
+      const render = now => {
+        if (!st.lut || !st.scale) return;
+        const p = st.lap + st.manual;
+        const count = st.items.length;
+        const [bx0, by0, bx1, by1] = st.bbox;
+        const cx = (bx0 + bx1) / 2, cy = (by0 + by1) / 2, half = st.size / 2;
+        const introRun = st.introStart >= 0;
+        const elapsed = introRun ? (now - st.introStart) / 1000 : 0;
+        const spread = introRun ? easeOutQuint(clamp(elapsed / INTRO_SPREAD, 0, 1)) : 1;
+        const appear = introRun ? clamp(elapsed / INTRO_FADE, 0, 1) : 1;
+        for (let i = 0; i < count; i++) {
+          const it = st.items[i];
+          let u = p + i / count;
+          if (introRun) u = st.front + wrapSigned(u - st.front) * spread;
+          const [x, y] = sample(u);
+          const d = clamp((y - st.yMid) / st.yHalf, -1, 1), w = (d + 1) / 2;
+          let scale = 1 + cfg.depth * (FRONT_GROW * w - BACK_SHRINK * (1 - w));
+          let opacity = 1 - cfg.depth * BACK_DIM * (1 - w);
+          if (introRun) { scale *= 0.7 + 0.3 * appear; opacity *= appear * appear * (3 - 2 * appear); }
+          const sx = (x - cx) * st.scale + st.width / 2 - half;
+          const sy = (y - cy) * st.scale + st.height / 2 - half;
+          let z = d <= 0 ? 10 + Math.round((d + 1) * 80) : 110 + Math.round(d * 80);
+          if (i === st.hoverIndex) z += 200;
+          const tVal = `translate3d(${sx.toFixed(2)}px, ${sy.toFixed(2)}px, 0px) scale(${scale.toFixed(4)})`;
+          const oVal = opacity > 0.999 ? '' : opacity.toFixed(3);
+          const zVal = String(z);
+          if (it.t !== tVal) { it.t = tVal; it.el.style.transform = tVal; }
+          if (it.o !== oVal) { it.o = oVal; it.el.style.opacity = oVal; }
+          if (it.z !== zVal) { it.z = zVal; it.el.style.zIndex = zVal; }
+        }
+        if (introRun) applyDash(spread);
+      };
+
+      const wake = () => {
+        if (st.raf || !st.visible) return;
+        st.last = 0;
+        st.raf = requestAnimationFrame(frame);
+      };
+
+      const frame = now => {
+        st.raf = 0;
+        const dt = st.last ? clamp((now - st.last) / 1000, 0, 0.1) : 0;
+        st.last = now;
+        let busy = false;
+        if (st.lut && st.scale && st.introStart === -1 && !st.introDone && st.visible) {
+          st.introStart = !st.reduced ? now : -2;
+          if (st.reduced) st.introDone = true;
+          root.removeAttribute('data-intro');
+        }
+        if (st.introStart >= 0) {
+          if ((now - st.introStart) / 1000 >= INTRO_SPREAD) { st.introStart = -2; st.introDone = true; applyDash(1); }
+          else busy = true;
+        }
+        const want = st.reduced ? 0 : st.hovered ? cfg.hoverSpeed : 1;
+        if (st.speed !== want) {
+          st.speed += (want - st.speed) * (1 - Math.exp(-dt / 0.35));
+          if (Math.abs(st.speed - want) < 0.002) st.speed = want;
+          busy = true;
+        }
+        if (st.speed > 0) { st.lap += (dt * st.speed) / cfg.duration; busy = true; }
+        if (st.drag && st.drag.active) busy = true;
+        else if (st.seek) {
+          st.seek.t = Math.min(1, st.seek.t + dt / st.seek.dur);
+          const e = st.seek.t < 0.5 ? 4 * st.seek.t ** 3 : 1 - Math.pow(-2 * st.seek.t + 2, 3) / 2;
+          st.manual = st.seek.from + st.seek.delta * e;
+          if (st.seek.t >= 1) st.seek = null;
+          busy = true;
+        } else if (st.glide) {
+          st.manual += st.glide * dt;
+          st.glide *= Math.exp(-dt / 0.7);
+          if (Math.abs(st.glide) < 0.0004) st.glide = 0;
+          busy = true;
+        }
+        render(now);
+        const whole = Math.floor(st.lap);
+        if (whole) st.lap -= whole;
+        if (!st.drag && !st.seek) st.manual -= Math.floor(st.manual);
+        if (busy && st.visible) st.raf = requestAnimationFrame(frame);
+      };
+
+      const itemIdx = t => {
+        const el = t instanceof Element ? t.closest('[data-orbit-item]') : null;
+        return el && root.contains(el) ? Number(el.getAttribute('data-orbit-item')) : -1;
+      };
+      const bringToFront = idx => {
+        if (!st.lut || idx < 0) return;
+        const delta = wrapSigned(st.front - (st.lap + st.manual + idx / st.items.length));
+        st.glide = 0;
+        st.seek = { from: st.manual, delta, t: 0, dur: 0.45 + Math.abs(delta) * 1.4 };
+        activeOrbitIdx = idx;
+        document.getElementById('orbit-caption').textContent = orbitData[idx].alt;
+        wake();
+      };
+
+      const dragRate = () => {
+        if (!st.lut || !st.scale) return 0;
+        const a = sample(st.front - 3 / SAMPLES), b = sample(st.front + 3 / SAMPLES);
+        const along = ((b[0] - a[0]) / (6 / SAMPLES)) * st.scale;
+        const floor = st.length * st.scale * 0.35;
+        return Math.abs(along) < floor ? Math.sign(along || 1) * floor : along;
+      };
+
+      root.addEventListener('pointerenter', () => { st.hovered = true; wake(); });
+      root.addEventListener('pointerleave', () => { st.hovered = false; st.hoverIndex = -1; wake(); });
+      root.addEventListener('pointerover', e => {
+        const idx = itemIdx(e.target);
+        if (idx !== st.hoverIndex) { st.hoverIndex = idx; render(performance.now()); }
+      });
+      root.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (e.target instanceof Element && e.target.closest('[data-orbit-center]')) return;
+        const r = root.getBoundingClientRect();
+        st.drag = { id: e.pointerId, x: e.clientX - r.left, y: e.clientY - r.top, active: false, samples: [], rate: dragRate(), anchor: 0, manual: 0 };
+      });
+      root.addEventListener('pointermove', e => {
+        const d = st.drag;
+        if (!d || e.pointerId !== d.id) return;
+        const r = root.getBoundingClientRect();
+        const along = (e.clientX - r.left) - d.x;
+        if (!d.active) {
+          if (Math.abs(along) < DRAG_THRESHOLD) return;
+          if (Math.abs((e.clientY - r.top) - d.y) > Math.abs(along)) { st.drag = null; return; }
+          d.active = true; d.anchor = along; d.manual = st.manual; st.seek = null; st.glide = 0;
+          try { root.setPointerCapture(e.pointerId); } catch {}
+          root.setAttribute('data-dragging', '');
+        }
+        if (d.rate) st.manual = d.manual + (along - d.anchor) / d.rate;
+        const now = performance.now();
+        d.samples.push([now, along]);
+        while (d.samples.length > 2 && now - d.samples[0][0] > 100) d.samples.shift();
+        wake();
+      });
+      const endDrag = (e, cancelled) => {
+        const d = st.drag;
+        if (!d || e.pointerId !== d.id) return;
+        st.drag = null;
+        if (!d.active) return;
+        root.removeAttribute('data-dragging');
+        try { root.releasePointerCapture(e.pointerId); } catch {}
+        const now = performance.now();
+        st.suppressUntil = now + 380;
+        if (!cancelled && d.samples.length > 1 && d.rate) {
+          const [t0, a0] = d.samples[0], [t1, a1] = d.samples[d.samples.length - 1];
+          if (t1 > t0 && now - t1 < 80) st.glide = clamp((((a1 - a0) / (t1 - t0)) * 1000) / d.rate, -3, 3);
+        }
+        wake();
+      };
+      root.addEventListener('pointerup', e => endDrag(e, false));
+      root.addEventListener('pointercancel', e => endDrag(e, true));
+      root.addEventListener('click', e => {
+        if (performance.now() < st.suppressUntil) { st.suppressUntil = 0; return; }
+        const idx = itemIdx(e.target);
+        if (idx >= 0) bringToFront(idx);
+      });
+      root.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const idx = itemIdx(e.target);
+        if (idx >= 0) { e.preventDefault(); bringToFront(idx); }
+      });
+
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => { layout(); render(performance.now()); wake(); }).observe(root);
+      }
+      if (typeof IntersectionObserver !== 'undefined') {
+        new IntersectionObserver(entries => {
+          st.visible = entries[entries.length - 1].isIntersecting;
+          if (st.visible) wake();
+        }, { threshold: 0.05 }).observe(root);
+      }
+
+      build();
+      layout();
+      render(performance.now());
+      wake();
+    })();
   </script>
 </body>
 </html>
