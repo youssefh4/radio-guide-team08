@@ -1045,6 +1045,36 @@
     .team-grid .img-frame img {
       object-position: center 20%;
     }
+    .thanks-note {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--cobalt);
+      border-radius: 6px;
+      padding: 1.25rem 1.5rem;
+      margin: 1.5rem 0 1.65rem;
+    }
+    .thanks-label {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--cobalt);
+      margin-bottom: 0.4rem;
+    }
+    .thanks-note p {
+      margin: 0;
+      font-size: 0.98rem;
+      line-height: 1.72;
+      color: var(--ink-soft);
+    }
+    .thanks-note strong { color: var(--ink); }
+    .thanks-sig {
+      margin-top: 0.75rem;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
 
     footer.colophon {
       border-top: 1px solid var(--border);
@@ -1946,10 +1976,18 @@
 
       <figure class="clean-fig lead-photo anim-item" style="margin-bottom:1.25rem;">
         <div class="img-frame" onclick="openLightboxImg(this)">
-          <img src="images/team-group-prof.jpg" alt="The team with Dr. Asem Alaa holding the completed RX-03 MK-II AM Radio">
+          <img src="images/team-group-prof.jpg" alt="Team 08 (David Bahaa, Ebrahim Nasser, and Youssef Hisham) with Dr. Asem Alaa holding the completed RX-03 MK-II AM Radio">
         </div>
-        <figcaption>The team with Dr. Asem Alaa holding the completed RX-03 MK-II receiver.</figcaption>
+        <figcaption>Team 08 (David Bahaa, Ebrahim Nasser &amp; Youssef Hisham) with Dr. Asem Alaa holding the completed RX-03 MK-II receiver.</figcaption>
       </figure>
+
+      <div class="thanks-note anim-item">
+        <div class="thanks-label">A Note of Thanks</div>
+        <p>
+          Special thanks to <strong>Dr. Asem Alaa</strong> for guiding us through every milestone—from winding our first coil on a PVC pipe to debugging oscillations, soldering the boards, and hearing our radio finally come alive. Thank you for making analog electronics hands-on, challenging, and genuinely memorable.
+        </p>
+        <div class="thanks-sig">— Team 08 · David Bahaa, Ebrahim Nasser &amp; Youssef Hisham</div>
+      </div>
 
       <div class="grid-3 team-grid">
         <figure class="clean-fig anim-item">
@@ -1978,7 +2016,7 @@
   <!-- FOOTER -->
   <footer class="colophon">
     <div class="wrap colophon-inner">
-      <div><strong>RX-03 MK-II</strong> · Built by Youssef Hisham &amp; Team</div>
+      <div><strong>RX-03 MK-II · Team 08</strong> — David Bahaa, Ebrahim Nasser &amp; Youssef Hisham</div>
       <div>ELEG103 Analog &amp; Digital Electronics · Fall 2026 · SBME</div>
     </div>
   </footer>
