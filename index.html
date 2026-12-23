@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RX-03 MK-II — Medium-Wave AM Receiver</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #F2EBDD;
+      --paper-2: #E9E2D2;
+      --card: #F8F4EA;
+      --slot: #E4E2D0;
+      --cobalt: #B64E38;
+      --cobalt-dark: #984A36;
+      --cobalt-soft: rgba(182, 78, 56, 0.11);
+      --sage: #B6C4A6;
+      --sage-dark: #9FB08E;
+      --ink: #203B30;
+      --ink-soft: #395045;
+      --muted: #5A6E63;
+      --border: #C0C1B3;
+      --emerald: #203B30;
+      --amber: #B87B1E;
+      --amber-lt: #DFAC44;
+      --brick: #B64E38;
+      --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+      --sans: "DM Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(58vw 50vh at 6% 10%, rgba(182, 196, 166, 0.45), transparent 65%),
+        radial-gradient(52vw 46vh at 94% 26%, rgba(182, 78, 56, 0.16), transparent 64%),
+        radial-gradient(56vw 50vh at 8% 66%, rgba(182, 78, 56, 0.14), transparent 66%),
+        radial-gradient(60vw 52vh at 92% 90%, rgba(182, 196, 166, 0.42), transparent 68%);
+      background-attachment: fixed;
+      color: var(--ink);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Archival Cotton-Rag Paper Grain Overlay (#1) */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      pointer-events: none;
+      opacity: 0.085;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 220px 220px;
+    }
+
+    /* Soft Warm Corner Ambient Drift (#4) */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: -12%;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(40vw 40vw at 86% 14%, rgba(182, 78, 56, 0.15), transparent 62%),
+        radial-gradient(44vw 44vw at 14% 86%, rgba(182, 196, 166, 0.36), transparent 64%);
+      animation: ambientWashDrift 22s ease-in-out infinite alternate;
+    }
+    @keyframes ambientWashDrift {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-2.5%, 2%, 0) scale(1.04); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body::after { animation: none; }
+    }
+
+    .num {
+      font-family: var(--mono);
+      font-size: 0.92em;
+    }
+
+    /* ================= TOP NAVIGATION ================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(242, 235, 221, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      transition: box-shadow 0.3s var(--ease-out);
+    }
+    .topbar.scrolled {
+      box-shadow: 0 6px 22px rgba(32, 59, 48, 0.05);
+    }
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand {
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: 0.02em;
+      transition: opacity 0.2s ease;
+    }
+    .brand:hover { opacity: 0.75; }
+
+    .nav-links {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.35rem;
+      align-items: center;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding: 0.2rem 0;
+      transition: color 0.22s ease;
+    }
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--cobalt);
+    }
+    .nav-indicator {
+      position: absolute;
+      bottom: -3px;
+      left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--cobalt);
+      border-radius: 2px;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.38s var(--ease-out), width 0.38s var(--ease-out), opacity 0.25s ease;
+    }
+    @media (max-width: 720px) {
+      .nav-links { gap: 0.85rem; font-size: 0.82rem; }
+      .nav-indicator { display: none; }
+    }
+
+    /* ================= LAYOUT & SECTIONS ================= */
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+    section {
+      position: relative;
+      padding: 4.25rem 0;
+      border-top: 1px solid var(--border);
+    }
+    section > *:not(.bg-watermark) {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Ghost Circuit Watermarks (#2) */
+    .bg-watermark {
+      position: absolute;
+      top: 1.25rem;
+      width: 300px;
+      height: 300px;
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+      opacity: 0.16;
+      color: var(--ink);
+      will-change: transform;
+    }
+    .bg-watermark.right { right: -40px; }
+    .bg-watermark.left { left: -40px; }
+    .bg-watermark.accent { color: var(--cobalt); opacity: 0.15; }
+    @media (max-width: 1120px) {
+      .bg-watermark { width: 220px; height: 220px; opacity: 0.12; }
+      .bg-watermark.right { right: 4px; }
+      .bg-watermark.left { left: 4px; }
+    }
+    @media (max-width: 680px) {
+      .bg-watermark { width: 160px; height: 160px; opacity: 0.1; }
+    }
+
+    /* ================= HERO ================= */
+    .hero {
+      padding: 5.5rem 0 4.5rem;
+    }
+    .eyebrow {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+    .hero h1 {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(2.8rem, 6vw, 4.5rem);
+      line-height: 1.05;
+      letter-spacing: -0.015em;
+      margin: 0 0 1.15rem;
+      color: var(--ink);
+    }
+    .hero h1 em {
+      font-style: italic;
+      color: var(--cobalt);
+      display: inline-block;
+    }
+    .hero-lead {
+      font-size: 1.1rem;
+      color: var(--ink-soft);
+      max-width: 58ch;
+      margin: 0 0 1.85rem;
+      line-height: 1.7;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 0.68rem 1.25rem;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.24s var(--ease-out), background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.24s var(--ease-out);
+    }
+    .btn:hover {
+      transform: translateY(-1.5px);
+    }
+    .btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+    .btn-primary {
+      background: var(--cobalt);
+      color: var(--paper);
+    }
+    .btn-primary:hover {
+      background: var(--cobalt-dark);
+      box-shadow: 0 6px 18px rgba(182, 78, 56, 0.22);
+    }
+    .btn-outline {
+      background: var(--sage);
+      color: var(--ink);
+      border-color: var(--sage);
+    }
+    .btn-outline:hover {
+      background: var(--sage-dark);
+      border-color: var(--sage-dark);
+    }
+    .btn-quiet {
+      background: transparent;
+      color: var(--ink-soft);
+      border-color: var(--border);
+      padding: 0.45rem 0.85rem;
+      font-size: 0.82rem;
+    }
+    .btn-quiet:hover {
+      border-color: var(--cobalt);
+      color: var(--cobalt);
+    }
+
+    /* ================= SECTION HEADERS & TEXT ================= */
+    .sec-head {
+      margin-bottom: 1.85rem;
+    }
+    .sec-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--cobalt);
+      margin-bottom: 0.3rem;
+    }
+    .sec-head h2 {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(1.9rem, 3.4vw, 2.65rem);
+      line-height: 1.12;
+      margin: 0;
+      color: var(--ink);
+    }
+    .prose {
+      max-width: 68ch;
+      color: var(--ink-soft);
+      font-size: 1.02rem;
+      line-height: 1.75;
+    }
+    .prose p {
+      margin: 0 0 1.1rem;
+    }
+    .lab-note {
+      position: relative;
+      margin: 1.1rem 0 0;
+      padding-left: 1rem;
+      color: var(--ink);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    .lab-note::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.15rem;
+      bottom: 0.15rem;
+      width: 2px;
+      background: var(--cobalt);
+      transform-origin: top;
+      transition: transform 0.6s var(--ease-out);
+    }
+    .lab-note strong {
+      color: var(--cobalt);
+      font-weight: 600;
+    }
+
+    /* ================= CLEAN MEDIA GRIDS ================= */
+    .media-block {
+      margin-bottom: 1.75rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.85rem;
+    }
+    @media (max-width: 780px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    figure.clean-fig {
+      margin: 0;
+    }
+    .img-frame {
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--slot);
+      cursor: zoom-in;
+      transition: border-color 0.3s var(--ease-out), box-shadow 0.35s var(--ease-out), transform 0.35s var(--ease-out);
+    }
+    .img-frame:hover {
+      border-color: var(--cobalt);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(32, 59, 48, 0.08);
+    }
+    .img-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.55s var(--ease-out);
+      will-change: transform;
+    }
+    .img-frame:hover img {
+      transform: scale(1.03);
+    }
+    figcaption {
+      margin-top: 0.5rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.45;
+      transition: opacity 0.25s ease;
+    }
+
+    /* ================= SLIDING PILL TABS ================= */
+    .pill-track {
+      position: relative;
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      padding: 0.28rem;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .sliding-pill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      border-radius: 5px;
+      background: var(--cobalt);
+      z-index: 0;
+      pointer-events: none;
+      transition: transform 0.36s var(--ease-out), width 0.36s var(--ease-out), height 0.36s var(--ease-out);
+    }
+
+    /* ================= INTERACTIVE SIGNAL PATH ================= */
+    .console-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.35rem;
+    }
+    .stage-tabs-wrap {
+      margin-bottom: 1.15rem;
+    }
+    .stage-tab {
+      position: relative;
+      z-index: 1;
+      background: transparent;
+      border: none;
+      border-radius: 5px;
+      padding: 0.46rem 0.85rem;
+      font-family: var(--sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      cursor: pointer;
+      transition: color 0.22s ease;
+    }
+    .stage-tab:hover {
+      color: var(--ink);
+    }
+    .stage-tab.active {
+      color: var(--paper);
+    }
+
+    .console-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 1.15rem;
+      align-items: stretch;
+    }
+    @media (max-width: 780px) {
+      .console-grid { grid-template-columns: 1fr; }
+    }
+    .scope-panel,
+    .tuner-panel {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .panel-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.55rem;
+      transition: opacity 0.22s ease, transform 0.22s var(--ease-out);
+    }
+    .panel-meta.switching {
+      opacity: 0;
+      transform: translateY(-3px);
+    }
+    .panel-meta strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+    #wave-canvas {
+      width: 100%;
+      height: 124px;
+      display: block;
+      border-radius: 4px;
+      background: var(--slot);
+      transition: opacity 0.25s ease;
+    }
+    .led-stage-view {
+      display: none;
+      height: 124px;
+      background: var(--slot);
+      border-radius: 4px;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      animation: fadeStage 0.3s var(--ease-out);
+    }
+    @keyframes fadeStage {
+      from { opacity: 0; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .led-orb {
+      width: 24px;
+      height: 24px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: rgba(32, 59, 48, 0.12);
+      border: 1.5px solid var(--border);
+      transition: background 0.22s ease, border-color 0.22s ease, box-shadow 0.25s ease, transform 0.25s var(--ease-out);
+    }
+    .led-orb.on-g {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      box-shadow: 0 0 14px rgba(32, 59, 48, 0.38);
+      transform: scale(1.08);
+    }
+    .led-orb.on-y {
+      background: var(--amber-lt);
+      border-color: var(--amber);
+      box-shadow: 0 0 15px rgba(223, 172, 68, 0.55);
+      transform: scale(1.08);
+    }
+    .led-orb.on-r {
+      background: var(--brick);
+      border-color: var(--cobalt-dark);
+      box-shadow: 0 0 15px rgba(182, 78, 56, 0.48);
+      transform: scale(1.08);
+    }
+
+    .tuner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .freq-num {
+      font-family: var(--mono);
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .status-text {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      transition: color 0.25s ease;
+    }
+    .status-text.locked {
+      color: var(--emerald);
+    }
+    .tuner-slider {
+      width: 100%;
+      accent-color: var(--cobalt);
+      cursor: ew-resize;
+      margin: 0.85rem 0;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .preset-btn {
+      background: var(--card);
+      color: var(--ink-soft);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.28rem 0.6rem;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-out), border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+    .preset-btn:hover {
+      border-color: var(--cobalt);
+      color: var(--cobalt);
+      transform: translateY(-1px);
+    }
+    .preset-btn.active {
+      background: var(--cobalt-soft);
+      border-color: var(--cobalt);
+      color: var(--cobalt);
+      font-weight: 600;
+    }
+    .stage-desc {
+      margin-top: 1rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.92rem;
+      color: var(--ink-soft);
+      transition: opacity 0.22s ease, transform 0.22s var(--ease-out);
+    }
+    .stage-desc.switching {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    .stage-desc strong {
+      color: var(--ink);
+    }
+
+    /* ================= MILESTONE 3 VIDEO LAYOUT ================= */
+    .video-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 1rem;
+      align-items: start;
+      margin-bottom: 1.75rem;
+    }
+    @media (max-width: 780px) {
+      .video-grid { grid-template-columns: 1fr; }
+    }
+    .video-box video {
+      width: 100%;
+      max-height: 420px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #141413;
+      display: block;
+      transition: opacity 0.25s ease;
+    }
+    .video-box video.fading {
+      opacity: 0.45;
+    }
+    .reel-bar-wrap {
+      margin-top: 0.65rem;
+    }
+    .reel-track {
+      background: var(--card);
+    }
+    .reel-btn {
+      position: relative;
+      z-index: 1;
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 0.34rem 0.72rem;
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+    .reel-btn:hover {
+      color: var(--ink);
+    }
+    .reel-btn.active {
+      color: var(--paper);
+    }
+
+    /* ================= MILESTONE 4 STATIC THRESHOLD STRIP ================= */
+    .threshold-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.85rem;
+      margin-bottom: 1.75rem;
+    }
+    @media (max-width: 720px) {
+      .threshold-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .threshold-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      transition: transform 0.28s var(--ease-out), border-color 0.25s ease;
+    }
+    .threshold-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--cobalt);
+    }
+    .led-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      transition: transform 0.35s var(--ease-out), box-shadow 0.35s ease;
+    }
+    .led-dot.g { background: var(--emerald); }
+    .led-dot.y { background: var(--amber-lt); border: 1px solid var(--amber); }
+    .led-dot.r { background: var(--brick); }
+    .led-dot.pulse-g { transform: scale(1.28); box-shadow: 0 0 12px rgba(32, 59, 48, 0.45); }
+    .led-dot.pulse-y { transform: scale(1.28); box-shadow: 0 0 14px rgba(223, 172, 68, 0.65); }
+    .led-dot.pulse-r { transform: scale(1.28); box-shadow: 0 0 14px rgba(182, 78, 56, 0.55); }
+    .th-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .th-sub {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    /* ================= SCHEMATIC & TABLES ================= */
+    details.tables-drawer {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-top: 1.75rem;
+      overflow: hidden;
+      transition: border-color 0.25s ease;
+    }
+    details.tables-drawer:hover {
+      border-color: var(--cobalt);
+    }
+    details.tables-drawer summary {
+      padding: 0.85rem 1.15rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+    details.tables-drawer summary::-webkit-details-marker { display: none; }
+    .drawer-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--cobalt);
+      font-size: 0.82rem;
+    }
+    .drawer-chevron {
+      display: inline-block;
+      transition: transform 0.32s var(--ease-out);
+    }
+    details.tables-drawer[open] .drawer-chevron {
+      transform: rotate(180deg);
+    }
+    .drawer-body {
+      padding: 0 1.15rem 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 1rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    caption {
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.82rem;
+      color: var(--ink);
+      margin-bottom: 0.4rem;
+    }
+    th, td {
+      padding: 0.48rem 0.6rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--paper);
+    }
+    td {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+    }
+
+    .schematic-block {
+      margin-bottom: 2rem;
+    }
+    .schematic-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+    .schematic-head h3 {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .schematic-frame {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+      cursor: zoom-in;
+      overflow: hidden;
+      transition: border-color 0.3s var(--ease-out), box-shadow 0.35s var(--ease-out);
+    }
+    .schematic-frame:hover {
+      border-color: var(--cobalt);
+      box-shadow: 0 10px 26px rgba(32, 59, 48, 0.07);
+    }
+    .schematic-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 4px;
+      transition: transform 0.5s var(--ease-out);
+    }
+    .schematic-frame:hover img {
+      transform: scale(1.012);
+    }
+
+    /* ================= TEAM & FOOTER ================= */
+    .lead-photo .img-frame {
+      max-height: 480px;
+    }
+    .lead-photo .img-frame img {
+      max-height: 480px;
+      object-position: center 22%;
+    }
+    .team-grid .img-frame {
+      height: 250px;
+    }
+    .team-grid .img-frame img {
+      object-position: center 20%;
+    }
+
+    footer.colophon {
+      border-top: 1px solid var(--border);
+      padding: 2.25rem 0 3rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .colophon-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .colophon-inner strong {
+      color: var(--ink);
+    }
+
+    /* ================= ANIMATED LIGHTBOX ================= */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(20, 20, 18, 0.9);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.28s var(--ease-out), visibility 0.28s;
+    }
+    .lightbox.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .lb-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1.25rem;
+      background: #141413;
+      color: var(--paper);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.85rem;
+      transform: translateY(-8px);
+      transition: transform 0.32s var(--ease-out);
+    }
+    .lightbox.open .lb-bar {
+      transform: translateY(0);
+    }
+    .lb-canvas {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .lb-canvas img {
+      max-width: none;
+      width: 82vw;
+      height: auto;
+      border-radius: 4px;
+      transform: scale(0.95);
+      opacity: 0;
+      transition: width 0.22s var(--ease-out), transform 0.34s var(--ease-out), opacity 0.26s ease;
+    }
+    .lightbox.open .lb-canvas img {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    /* Fallback CSS reveal classes when GSAP is offline */
+    .fallback-hidden {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.65s var(--ease-out), transform 0.65s var(--ease-out);
+    }
+    .fallback-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION -->
+  <nav id="topbar" class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">RX-03 MK-II</a>
+      <div id="nav-links" class="nav-links">
+        <a href="#console">Signal Path</a>
+        <a href="#m1">M1</a>
+        <a href="#m2">M2</a>
+        <a href="#m3">M3</a>
+        <a href="#m4">M4</a>
+        <a href="#blueprint">Schematic</a>
+        <a href="#team">Team</a>
+        <span id="nav-indicator" class="nav-indicator" aria-hidden="true"></span>
+      </div>
+    </div>
+  </nav>
+
+  <main id="top" class="wrap">
+
+    <!-- HERO -->
+    <header class="hero">
+      <div class="eyebrow hero-anim">ELEG103 · Fall 2026 · SBME Department</div>
+      <h1 class="hero-anim">Catching <em>Invisible</em> Waves</h1>
+      <p class="hero-lead hero-anim">
+        From 75 turns of enamelled copper on a PVC pipe to a four-stage medium-wave AM receiver—documenting the resonance tests, RF amplification, soldered audio stage, and climbing LED signal meter.
+      </p>
+      <div class="cta-row hero-anim">
+        <a href="#m3" class="btn btn-primary">Watch Demo</a>
+        <a href="#console" class="btn btn-outline">Explore Signal Path</a>
+      </div>
+    </header>
+
+    <!-- INTERACTIVE SIGNAL PATH & TUNER -->
+    <section id="console">
+      <div class="sec-head">
+        <div class="sec-label">Signal Overview</div>
+        <h2>Interactive Signal Path &amp; Tuner</h2>
+      </div>
+
+      <div class="console-card anim-item">
+        <div class="stage-tabs-wrap">
+          <div id="stage-track" class="pill-track">
+            <span id="stage-pill" class="sliding-pill" aria-hidden="true"></span>
+            <button type="button" class="stage-tab active" onclick="selectStage('m1', this)">1. LC Tank</button>
+            <button type="button" class="stage-tab" onclick="selectStage('m2', this)">2. RF Amp</button>
+            <button type="button" class="stage-tab" onclick="selectStage('det', this)">3. Detector</button>
+            <button type="button" class="stage-tab" onclick="selectStage('m3', this)">4. Audio</button>
+            <button type="button" class="stage-tab" onclick="selectStage('m4', this)">5. LED Meter</button>
+          </div>
+        </div>
+
+        <div class="console-grid">
+          <div class="scope-panel">
+            <div id="panel-meta" class="panel-meta">
+              <strong id="scope-tp">TP1 · LC Tank</strong>
+              <span id="scope-scale" class="num">~100 µV – 500 mV</span>
+            </div>
+            <canvas id="wave-canvas" width="520" height="124"></canvas>
+            <div id="led-stage" class="led-stage-view">
+              <div style="text-align:center;"><div id="ld1" class="led-orb"></div><div class="num" style="font-size:11px;margin-top:6px;color:var(--muted);">+18 mV</div></div>
+              <div style="text-align:center;"><div id="ld2" class="led-orb"></div><div class="num" style="font-size:11px;margin-top:6px;color:var(--muted);">+55 mV</div></div>
+              <div style="text-align:center;"><div id="ld3" class="led-orb"></div><div class="num" style="font-size:11px;margin-top:6px;color:var(--muted);">+136 mV</div></div>
+              <div style="text-align:center;"><div id="ld4" class="led-orb"></div><div class="num" style="font-size:11px;margin-top:6px;color:var(--muted);">+278 mV</div></div>
+            </div>
+          </div>
+
+          <div class="tuner-panel">
+            <div class="tuner-top">
+              <span id="freq-display" class="freq-num">819 kHz</span>
+              <span id="lock-badge" class="status-text locked">Locked · Egyptian Radio</span>
+            </div>
+
+            <input id="tuner-slider" class="tuner-slider" type="range" min="560" max="1800" step="1" value="819" aria-label="Tune AM frequency in kHz">
+
+            <div class="preset-row">
+              <button type="button" class="preset-btn" data-freq="570" onclick="tuneTo(570)">570 kHz</button>
+              <button type="button" class="preset-btn active" data-freq="819" onclick="tuneTo(819)">819 kHz</button>
+              <button type="button" class="preset-btn" data-freq="1000" onclick="tuneTo(1000)">1000 kHz</button>
+              <button type="button" class="preset-btn" data-freq="1600" onclick="tuneTo(1600)">1600 kHz</button>
+              <button type="button" class="preset-btn" data-freq="1220" onclick="tuneTo(1220)">Static</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="stage-desc" class="stage-desc">
+          <strong>M1 · Tuned LC Tank:</strong> The 75-turn coil (<span class="num">291.5 µH</span>) and <span class="num">20–280 pF</span> variable capacitor resonate at a single AM frequency (<span class="num">560 kHz – 1.80 MHz</span>), coupling RF into Board 1′ via a 6-turn link without loading down <span class="num">Q = 6.0</span>.
+        </div>
+      </div>
+    </section>
+
+    <!-- MILESTONE 1 -->
+    <section id="m1">
+      <!-- Ghost LC Tank Watermark -->
+      <svg class="bg-watermark right" viewBox="0 0 260 260" fill="none" aria-hidden="true">
+        <line x1="40" y1="55" x2="220" y2="55" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="40" y1="205" x2="220" y2="205" stroke="currentColor" stroke-width="1.5"/>
+        <!-- Inductor Coil -->
+        <path d="M80 55 V82 C102 82 102 104 80 104 C102 104 102 126 80 126 C102 126 102 148 80 148 C102 148 102 170 80 170 V205" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <!-- Variable Capacitor -->
+        <line x1="175" y1="55" x2="175" y2="118" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="148" y1="118" x2="202" y2="118" stroke="currentColor" stroke-width="2"/>
+        <line x1="148" y1="138" x2="202" y2="138" stroke="currentColor" stroke-width="2"/>
+        <line x1="175" y1="138" x2="175" y2="205" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="142" y1="162" x2="208" y2="94" stroke="currentColor" stroke-width="1.4"/>
+        <polyline points="196,94 208,94 208,106" stroke="currentColor" stroke-width="1.4"/>
+        <circle cx="80" cy="55" r="3" fill="currentColor"/>
+        <circle cx="175" cy="55" r="3" fill="currentColor"/>
+      </svg>
+      <div class="sec-head">
+        <div class="sec-label">Milestone 1 · Passive Front End</div>
+        <h2>Winding Silence into Resonance</h2>
+      </div>
+
+      <div class="media-block grid-2">
+        <figure class="clean-fig anim-item">
+          <div class="img-frame" style="aspect-ratio:16/10;" onclick="openLightboxImg(this)">
+            <img src="images/scope-rigol-tp1.jpg" alt="Rigol oscilloscope capturing 1.80 MHz resonance on TP1">
+          </div>
+          <figcaption>Rigol capture at <span class="num">1.80 MHz</span> on TP1 using a ×10 probe.</figcaption>
+        </figure>
+        <figure class="clean-fig anim-item">
+          <div class="img-frame" style="aspect-ratio:16/10;" onclick="openLightboxImg(this)">
+            <img src="images/scope-owon-819khz.jpg" alt="OWON oscilloscope capturing 819.6 kHz tank resonance with diode peak clipping">
+          </div>
+          <figcaption>OWON capture at <span class="num">819.6 kHz</span> showing 1N60P diode knee clipping.</figcaption>
+        </figure>
+      </div>
+
+      <div class="prose anim-item">
+        <p>
+          Every radio begins without a single battery or transistor. Seventy-five tight turns of <span class="num">0.3 mm</span> enamelled copper wire on a <span class="num">50 mm</span> PVC pipe, paired with a <span class="num">20–280 pF</span> variable capacitor, form a resonant gatekeeper. Scraping away the enamel varnish and switching from a ×1 to a ×10 probe unlocked the full medium-wave band—while exposing the 1N60P diode’s <span class="num">~200 mV</span> dead zone and showing why real microvolt broadcasts need an RF amplifier.
+        </p>
+        <div class="lab-note">
+          <strong>Lab note:</strong> Switching the oscilloscope probe from ×1 to ×10 removed ~100 pF of probe capacitance from the tank, extending the upper tuning limit from 600 kHz to 1.80 MHz.
+        </div>
+      </div>
+    </section>
+
+    <!-- MILESTONE 2 -->
+    <section id="m2">
+      <!-- Ghost NPN Transistor Watermark -->
+      <svg class="bg-watermark left accent" viewBox="0 0 260 260" fill="none" aria-hidden="true">
+        <circle cx="135" cy="130" r="68" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 5"/>
+        <line x1="40" y1="130" x2="108" y2="130" stroke="currentColor" stroke-width="1.8"/>
+        <line x1="108" y1="90" x2="108" y2="170" stroke="currentColor" stroke-width="2.6"/>
+        <line x1="108" y1="112" x2="164" y2="74" stroke="currentColor" stroke-width="1.8"/>
+        <line x1="164" y1="74" x2="164" y2="30" stroke="currentColor" stroke-width="1.8"/>
+        <line x1="108" y1="148" x2="164" y2="186" stroke="currentColor" stroke-width="1.8"/>
+        <line x1="164" y1="186" x2="164" y2="230" stroke="currentColor" stroke-width="1.8"/>
+        <polygon points="154,179 141,178 147,168" fill="currentColor"/>
+        <circle cx="164" cy="74" r="3" fill="currentColor"/>
+      </svg>
+      <div class="sec-head">
+        <div class="sec-label">Milestone 2 · Board 1′ RF Amplifier</div>
+        <h2>Pulling Microvolts from the Noise</h2>
+      </div>
+
+      <div class="media-block grid-4">
+        <figure class="clean-fig anim-item">
+          <div class="img-frame" style="aspect-ratio:4/3;" onclick="openLightboxImg(this)">
+            <img src="images/m2-qucs.png" alt="Qucs-S simulation of Board 1' DC operating point and AC gain sweep">
+          </div>
+          <figcaption>Qucs-S simulation (<span class="num">745×</span>)</figcaption>
+        </figure>
+        <figure class="clean-fig anim-item">
+          <div class="img-frame" style="aspect-ratio:4/3;" onclick="openLightboxImg(this)">
+            <img src="images/m2-scope-531khz.jpg" alt="Measured TP2 at 531 kHz showing 89.8 mV peak and 742x gain">
+          </div>
+          <figcaption><span class="num">531 kHz</span> · <span class="num">742×</span> gain</figcaption>
+        </figure>
+        <figure class="clean-fig anim-item">
+          <div class="img-frame" style="aspect-ratio:4/3;" onclick="openLightboxImg(this)">
+            <img src="images/m2-scope-1mhz.jpg" alt="Measured TP2 at 1.0 MHz showing 56.6 mV peak and 468x gain">
+          </div>
+          <figcaption><span class="num">1.0 MHz</span> · <span class="num">468×</span> gain</figcaption>
+        </figure>
+        <figure class="clean-fig anim-item">
+          <div class="img-frame" style="aspect-ratio:4/3;" onclick="openLightboxImg(this)">
+            <img src="images/m2-scope-1600khz.jpg" alt="Measured TP2 at 1.6 MHz showing 39.1 mV peak and 323x gain">
+          </div>
+          <figcaption><span class="num">1.6 MHz</span> · <span class="num">323×</span> gain</figcaption>
+        </figure>
+      </div>
+
+      <div class="prose anim-item">
+        <p>
+          Two cascaded 2N3904 common-emitter stages on an isolated <span class="num">4.5 V</span> battery pack boost microvolt signals hundreds of times before a pre-biased 1N4148 detector strips the RF carrier with zero dead zone. On the breadboard, long arching jumpers initially caused a <span class="num">23 MHz</span> parasitic oscillation until we shortened every lead, separated Q1 and Q2, and decoupled the power rail.
+        </p>
+        <div class="lab-note">
+          <strong>Lab note:</strong> Flattening the breadboard jumpers and placing a 100 nF decoupling capacitor directly across the supply rail eliminated the 23 MHz oscillation and locked in 742× gain at 531 kHz (within 0.4% of simulation).
+        </div>
+      </div>
+    </section>
+
+    <!-- MILESTONE 3 -->
+    <section id="m3">
+      <!-- Ghost Speaker & Acoustic Waves Watermark -->
+      <svg class="bg-watermark right" viewBox="0 0 260 260" fill="none" aria-hidden="true">
+        <rect x="44" y="102" width="32" height="56" rx="2" stroke="currentColor" stroke-width="1.8"/>
+        <polygon points="76,102 124,68 124,192 76,158" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M148 96 C168 114 168 146 148 164" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M170 74 C202 104 202 156 170 186" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M192 52 C236 94 236 166 192 208" stroke="currentColor" stroke-width="1.3" stroke-dasharray="4 5" stroke-linecap="round"/>
+      </svg>
+      <div class="sec-head">
+        <div class="sec-label">Milestone 3 · LM386 Audio Stage</div>
+        <h2>The First Sound</h2>
+      </div>
+
+      <div class="video-grid">
+        <div class="video-box anim-item">
+          <video id="main-reel" controls playsinline preload="auto">
+            <source src="images/reel-final-radio.webm" type="video/webm">
+            <source src="images/reel-final-radio.mp4" type="video/mp4">
+            Your browser does not support embedded video.
+          </video>
+          <div class="reel-bar-wrap">
+            <div id="reel-track" class="pill-track reel-track">
+              <span id="reel-pill" class="sliding-pill" aria-hidden="true"></span>
+              <button type="button" class="reel-btn active" onclick="switchReel('images/reel-final-radio.mp4', 'Final assembled RX-03 MK-II receiver demonstration.', this)">Final Radio</button>
+              <button type="button" class="reel-btn" onclick="switchReel('images/reel-bench-1.mp4', 'Lab bench audio test (Take A).', this)">Bench Test A</button>
+              <button type="button" class="reel-btn" onclick="switchReel('images/reel-bench-2.mp4', 'Lab bench audio test (Take B).', this)">Bench Test B</button>
+              <button type="button" class="reel-btn" onclick="switchReel('images/radio-demo.mp4', 'First audio test after soldering the dot boards.', this)">First Sound</button>
+            </div>
+          </div>
+          <figcaption id="reel-caption">Final assembled RX-03 MK-II receiver demonstration.</figcaption>
+        </div>
+
+        <figure class="clean-fig anim-item">
+          <div class="img-frame" style="aspect-ratio:4/3;" onclick="openLightboxImg(this)">
+            <img src="images/m3-soldered-boards.jpg" alt="Soldered Board 1', LM386 Audio Board, 4xAA pack, and M1 coil">
+          </div>
+          <figcaption>Permanent soldered RF and LM386 audio dot boards with isolated battery packs.</figcaption>
+        </figure>
+      </div>
+
+      <div class="prose anim-item">
+        <p>
+          Moving from breadboard to soldered dot boards turned the circuit into a reliable receiver. Powered by an isolated <span class="num">6 V</span> pack, the LM386N drives an <span class="num">8 Ω</span> speaker at <span class="num">167×</span> overall gain (<span class="num">44.4 dB</span>) through a <span class="num">100 µH</span> RF choke and <span class="num">220 µF</span> coupling capacitor.
+        </p>
+        <div class="lab-note">
+          <strong>Lab note:</strong> Replacing a faulty LM386 stuck at 0.6 V on Pin 5 brought the output quiescent voltage to 2.8 V and immediately restored clean audio.
+        </div>
+      </div>
+    </section>
+
+    <!-- MILESTONE 4 -->
+    <section id="m4">
+      <!-- Ghost Op-Amp Comparator & Ladder Watermark -->
+      <svg class="bg-watermark left accent" viewBox="0 0 260 260" fill="none" aria-hidden="true">
+        <polygon points="62,62 62,198 184,130" stroke="currentColor" stroke-width="1.8"/>
+        <line x1="28" y1="100" x2="62" y2="100" stroke="currentColor" stroke-width="1.6"/>
+        <line x1="28" y1="160" x2="62" y2="160" stroke="currentColor" stroke-width="1.6"/>
+        <line x1="184" y1="130" x2="232" y2="130" stroke="currentColor" stroke-width="1.6"/>
+        <line x1="76" y1="100" x2="92" y2="100" stroke="currentColor" stroke-width="1.6"/>
+        <line x1="84" y1="92" x2="84" y2="108" stroke="currentColor" stroke-width="1.6"/>
+        <line x1="76" y1="160" x2="92" y2="160" stroke="currentColor" stroke-width="1.6"/>
+        <circle cx="212" cy="84" r="6" stroke="currentColor" stroke-width="1.4"/>
+        <circle cx="212" cy="108" r="6" stroke="currentColor" stroke-width="1.4"/>
+        <circle cx="212" cy="152" r="6" stroke="currentColor" stroke-width="1.4"/>
+        <circle cx="212" cy="176" r="6" stroke="currentColor" stroke-width="1.4"/>
+      </svg>
+      <div class="sec-head">
+        <div class="sec-label">Milestone 4 · Signal Strength Meter</div>
+        <h2>Making Signal Strength Visible</h2>
+      </div>
+
+      <div id="threshold-grid" class="threshold-grid">
+        <div class="threshold-item anim-item">
+          <span class="led-dot g" data-pulse="pulse-g"></span>
+          <div>
+            <div class="th-title">LED 1</div>
+            <div class="th-sub">0.40 V · +18.4 mV</div>
+          </div>
+        </div>
+        <div class="threshold-item anim-item">
+          <span class="led-dot g" data-pulse="pulse-g"></span>
+          <div>
+            <div class="th-title">LED 2</div>
+            <div class="th-sub">0.81 V · +55.0 mV</div>
+          </div>
+        </div>
+        <div class="threshold-item anim-item">
+          <span class="led-dot y" data-pulse="pulse-y"></span>
+          <div>
+            <div class="th-title">LED 3</div>
+            <div class="th-sub">1.69 V · +136 mV</div>
+          </div>
+        </div>
+        <div class="threshold-item anim-item">
+          <span class="led-dot r" data-pulse="pulse-r"></span>
+          <div>
+            <div class="th-title">LED 4</div>
+            <div class="th-sub">3.26 V · +278 mV</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="prose anim-item">
+        <p>
+          An LM358 amplifies LEVEL’s DC rise above a red-LED-clamped <span class="num">1.80 V</span> reference by <span class="num">11×</span>—preventing battery droop from falsely lighting the meter—while an LM339 quad comparator compares the output against a five-resistor threshold ladder.
+        </p>
+        <div class="lab-note">
+          <strong>Lab note:</strong> Bonding a floating ground track on the bottom 10 kΩ resistor brought all four reference taps from 2.24 V directly to 0.40, 0.81, 1.69, and 3.26 V.
+        </div>
+      </div>
+    </section>
+
+    <!-- SCHEMATIC & ENCLOSURE -->
+    <section id="blueprint">
+      <!-- Ghost AM Dial Arc & Drafting Crosshair Watermark -->
+      <svg class="bg-watermark right" viewBox="0 0 260 260" fill="none" aria-hidden="true">
+        <circle cx="130" cy="130" r="96" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 6"/>
+        <circle cx="130" cy="130" r="66" stroke="currentColor" stroke-width="1.6"/>
+        <line x1="130" y1="16" x2="130" y2="244" stroke="currentColor" stroke-width="1.2"/>
+        <line x1="16" y1="130" x2="244" y2="130" stroke="currentColor" stroke-width="1.2"/>
+        <line x1="130" y1="130" x2="196" y2="76" stroke="currentColor" stroke-width="2"/>
+        <circle cx="130" cy="130" r="6" fill="currentColor"/>
+      </svg>
+      <div class="sec-head">
+        <div class="sec-label">Hardware &amp; Blueprint</div>
+        <h2>Schematic &amp; Enclosure</h2>
+      </div>
+
+      <div class="schematic-block anim-item">
+        <div class="schematic-head">
+          <h3>Complete Circuit Schematic (M1 – M4 · 28.5 × 12.5 cm)</h3>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-quiet" onclick="openSchematicLightbox()">Zoom</button>
+            <a class="btn btn-quiet" href="images/rx03-full-schematic.svg" download="RX03_Back_Panel_Schematic_28.5x12.5cm.svg">Download SVG</a>
+            <button type="button" class="btn btn-quiet" onclick="downloadSchematicPNG()">Download PNG</button>
+          </div>
+        </div>
+        <div class="schematic-frame" onclick="openSchematicLightbox()">
+          <img src="images/rx03-full-schematic.svg" alt="Complete RX-03 MK-II AM Radio Schematic M1 through M4">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <figure class="clean-fig anim-item">
+          <div class="img-frame" style="aspect-ratio:16/10;" onclick="openLightboxImg(this)">
+            <img src="images/rx03-box-panels.jpg" alt="RX-03 MK-II custom enclosure panel graphics">
+          </div>
+          <figcaption>Custom 28.5 × 12.5 cm front and rear panel graphics.</figcaption>
+        </figure>
+        <figure class="clean-fig anim-item">
+          <div class="img-frame" style="aspect-ratio:16/10;" onclick="openLightboxImg(this)">
+            <img src="images/bts-enclosure-drill.jpg" alt="Drilling and assembling the wooden RX-03 MK-II radio enclosure">
+          </div>
+          <figcaption>Drilling and assembling the wooden enclosure (≥15 cm coil clearance).</figcaption>
+        </figure>
+      </div>
+
+      <details id="tables-drawer" class="tables-drawer anim-item">
+        <summary>
+          <span>View Full Lab Measurement Tables (M1 – M4)</span>
+          <span class="drawer-toggle"><span id="drawer-label">Show</span> <span class="drawer-chevron">▾</span></span>
+        </summary>
+        <div id="drawer-body" class="drawer-body">
+          <div class="table-wrap">
+            <table>
+              <caption>M1 — Coil &amp; Tank Resonance (TP1)</caption>
+              <thead><tr><th>L (µH)</th><th>C @ 819 kHz</th><th>Band Low</th><th>Band High</th><th>f₀ Half</th><th>Bandwidth</th><th>Q</th></tr></thead>
+              <tbody><tr><td>291.5</td><td>130 pF</td><td>560 kHz</td><td>1.80 MHz</td><td>570 kHz</td><td>535 – 630 kHz</td><td>6.0</td></tr></tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <caption>M1 — 1N60P Detector Sweep at f₀</caption>
+              <thead><tr><th>Measurement</th><th>0.05 V</th><th>0.10 V</th><th>0.20 V</th><th>0.30 V</th><th>0.50 V</th><th>1.00 V</th></tr></thead>
+              <tbody>
+                <tr><td>TP1 Peak (mV)</td><td>48</td><td>93</td><td>156</td><td>200</td><td>334</td><td>585</td></tr>
+                <tr><td>TP3 DC (mV)</td><td>0.5</td><td>3.1</td><td>18.5</td><td>48.6</td><td>136.3</td><td>365.0</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <caption>M2 — Board 1′ DC Operating Point (4.5 V Pack)</caption>
+              <thead><tr><th>Source</th><th>I (mA)</th><th>Rail (V)</th><th>VC1 (V)</th><th>VC2 / TP2 (V)</th><th>TP3 Rest (V)</th></tr></thead>
+              <tbody>
+                <tr><td>Hand Calc</td><td>2.14</td><td>3.90</td><td>1.76</td><td>1.76</td><td>1.06</td></tr>
+                <tr><td>Qucs-S</td><td>2.27</td><td>3.85</td><td>1.60</td><td>1.56</td><td>1.03</td></tr>
+                <tr><td>Measured</td><td>2.23</td><td>3.71</td><td>1.18</td><td>1.30</td><td>0.73</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <caption>M2 &amp; M4 — RF Gain (IN = 0.121 mV) &amp; Comparator Thresholds</caption>
+              <thead><tr><th>Source</th><th>531 kHz</th><th>1.0 MHz</th><th>1.6 MHz</th><th>M4 Taps (T1–T4)</th><th>M4 Rises (mV)</th></tr></thead>
+              <tbody>
+                <tr><td>Simulated / Design</td><td>745×</td><td>670×</td><td>575×</td><td>0.40 / 0.81 / 1.69 / 3.26 V</td><td>18.4 / 55.0 / 136 / 278</td></tr>
+                <tr><td>Measured</td><td>742× (89.8 mV)</td><td>468× (56.6 mV)</td><td>323× (39.1 mV)</td><td>Verified on bench</td><td>1.80 V ref</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- TEAM -->
+    <section id="team">
+      <!-- Ghost 35mm Viewfinder & Radio Rings Watermark -->
+      <svg class="bg-watermark left" viewBox="0 0 260 260" fill="none" aria-hidden="true">
+        <path d="M36 70 V36 H70 M190 36 H224 V70 M36 190 V224 H70 M190 224 H224 V190" stroke="currentColor" stroke-width="1.8"/>
+        <circle cx="130" cy="130" r="46" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 5"/>
+        <circle cx="130" cy="130" r="18" stroke="currentColor" stroke-width="1.4"/>
+        <circle cx="130" cy="130" r="3" fill="currentColor"/>
+      </svg>
+      <div class="sec-head">
+        <div class="sec-label">The Team</div>
+        <h2>People Behind the Build</h2>
+      </div>
+
+      <figure class="clean-fig lead-photo anim-item" style="margin-bottom:1.25rem;">
+        <div class="img-frame" onclick="openLightboxImg(this)">
+          <img src="images/team-group-prof.jpg" alt="The team with Dr. Asem Alaa holding the completed RX-03 MK-II AM Radio">
+        </div>
+        <figcaption>The team with Dr. Asem Alaa holding the completed RX-03 MK-II receiver.</figcaption>
+      </figure>
+
+      <div class="grid-3 team-grid">
+        <figure class="clean-fig anim-item">
+          <div class="img-frame" onclick="openLightboxImg(this)">
+            <img src="images/team-trio-radio.jpg" alt="Team presenting the finished RX-03 MK-II radio outside the lab">
+          </div>
+          <figcaption>Delivery day outside the electronics lab.</figcaption>
+        </figure>
+        <figure class="clean-fig anim-item">
+          <div class="img-frame" onclick="openLightboxImg(this)">
+            <img src="images/bts-soldering-team.jpg" alt="Teammates soldering the radio dot boards under a desk lamp">
+          </div>
+          <figcaption>Soldering the dot boards and checking rails.</figcaption>
+        </figure>
+        <figure class="clean-fig anim-item">
+          <div class="img-frame" onclick="openLightboxImg(this)">
+            <img src="images/bts-desk-fuel.jpg" alt="Late-night desk build session with both soldered radio boards">
+          </div>
+          <figcaption>Late-night assembly and final board wiring.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="colophon">
+    <div class="wrap colophon-inner">
+      <div><strong>RX-03 MK-II</strong> · Built by Youssef Hisham &amp; Team</div>
+      <div>ELEG103 Analog &amp; Digital Electronics · Fall 2026 · SBME</div>
+    </div>
+  </footer>
+
+  <!-- LIGHTBOX -->
+  <div id="lightbox" class="lightbox" onclick="if(event.target===this) closeLightbox()">
+    <div class="lb-bar">
+      <strong id="lb-title">Image Preview</strong>
+      <div style="display:flex;gap:0.45rem;align-items:center;">
+        <button type="button" class="btn btn-quiet" style="color:var(--paper);" onclick="zoomLB(-25)">−</button>
+        <button type="button" class="btn btn-quiet" style="color:var(--paper);" onclick="resetLB()">Reset</button>
+        <button type="button" class="btn btn-quiet" style="color:var(--paper);" onclick="zoomLB(25)">+</button>
+        <button type="button" class="btn btn-primary" style="padding:0.35rem 0.85rem;" onclick="closeLightbox()">Close</button>
+      </div>
+    </div>
+    <div class="lb-canvas">
+      <img id="lb-img" src="images/rx03-full-schematic.svg" alt="Zoomed view">
+    </div>
+  </div>
+
+  <!-- GSAP + ScrollTrigger (with automatic offline fallback below) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+  <script>
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ===== 1. Sliding Pill Helper (Tabs & Navbar) =====
+    function syncPill(pillId, activeBtn) {
+      const pill = document.getElementById(pillId);
+      if (!pill || !activeBtn) return;
+      pill.style.width = activeBtn.offsetWidth + 'px';
+      pill.style.height = activeBtn.offsetHeight + 'px';
+      pill.style.transform = `translate(${activeBtn.offsetLeft}px, ${activeBtn.offsetTop}px)`;
+    }
+
+    function refreshAllPills() {
+      syncPill('stage-pill', document.querySelector('.stage-tab.active'));
+      syncPill('reel-pill', document.querySelector('.reel-btn.active'));
+      updateNavIndicator();
+    }
+    window.addEventListener('resize', refreshAllPills);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(refreshAllPills);
+    }
+
+    // ===== 2. Interactive Signal Explorer & Damped Physics AM Tuner =====
+    const stages = {
+      m1: {
+        tp: 'TP1 · LC Tank',
+        scale: '~100 µV – 500 mV',
+        html: '<strong>M1 · Tuned LC Tank:</strong> The 75-turn coil (<span class="num">291.5 µH</span>) and <span class="num">20–280 pF</span> variable capacitor resonate at a single AM frequency (<span class="num">560 kHz – 1.80 MHz</span>), coupling RF into Board 1′ via a 6-turn link without loading down <span class="num">Q = 6.0</span>.',
+        mode: 'am_weak',
+        ampTarget: 16
+      },
+      m2: {
+        tp: 'TP2 · Q2 Collector',
+        scale: '468–742× gain',
+        html: '<strong>M2 · Two-Stage RF Amplifier:</strong> Two cascaded 2N3904 common-emitter stages on an isolated <span class="num">4.5 V</span> pack boost microvolt signals up to <span class="num">742×</span> (<span class="num">531 kHz</span>) and <span class="num">468×</span> (<span class="num">1.0 MHz</span>).',
+        mode: 'am_strong',
+        ampTarget: 44
+      },
+      det: {
+        tp: 'TP3 · Detector Output',
+        scale: '0.73 V DC + Envelope',
+        html: '<strong>M2 · Pre-Biased 1N4148 Detector:</strong> Biased at <span class="num">0.73 V DC</span> to eliminate the diode dead zone, stripping the RF carrier to feed DC level to M4 and audio to M3.',
+        mode: 'envelope',
+        ampTarget: 62
+      },
+      m3: {
+        tp: 'Output · 8 Ω Speaker',
+        scale: '167× (44.4 dB)',
+        html: '<strong>M3 · LM386N Audio Amplifier:</strong> Amplifies audio through a <span class="num">10 kΩ</span> volume control and RF choke, driving the <span class="num">8 Ω</span> speaker from an isolated <span class="num">6 V</span> supply.',
+        mode: 'audio',
+        ampTarget: 40
+      },
+      m4: {
+        tp: 'Meter · LM358 → LM339',
+        scale: '+18 to +278 mV rises',
+        html: '<strong>M4 · 4-LED Signal Meter:</strong> Smooths LEVEL (<span class="num">τ = 0.1 s</span>), amplifies its rise above a <span class="num">1.80 V</span> red-LED reference by <span class="num">11×</span>, and drives four comparators.',
+        mode: 'leds',
+        ampTarget: 0
+      }
+    };
+
+    const stations = [
+      { freq: 570,  name: 'Tank f₀ Resonance', strength: 0.88, mod: 1.0 },
+      { freq: 819,  name: 'Egyptian Radio',    strength: 1.00, mod: 1.35 },
+      { freq: 1000, name: '1 MHz Lab Carrier', strength: 0.92, mod: 1.7 },
+      { freq: 1600, name: 'High-Band AM',      strength: 0.72, mod: 2.1 }
+    ];
+
+    let currentMode = 'am_weak';
+    let targetFreq = 819;
+    let smoothFreq = 819;
+    let targetStrength = 1.0;
+    let smoothStrength = 1.0;
+    let targetModRate = 1.35;
+    let smoothModRate = 1.35;
+    let targetAmp = 16;
+    let smoothAmp = 16;
+    let isPresetGlide = false;
+    let phase = 0;
+
+    const sliderEl = document.getElementById('tuner-slider');
+    const freqDisplayEl = document.getElementById('freq-display');
+    const badgeEl = document.getElementById('lock-badge');
+    const presetBtns = Array.from(document.querySelectorAll('.preset-btn'));
+
+    function evaluateStationAt(freq) {
+      let best = 0.06, locked = null, mod = 1.0;
+      for (const st of stations) {
+        const diff = Math.abs(freq - st.freq);
+        const resp = st.strength / (1 + Math.pow(diff / 28, 2));
+        if (resp > best) {
+          best = resp;
+          mod = st.mod;
+          if (diff <= 22) locked = st;
+        }
+      }
+      return { strength: Math.min(1, best), locked, mod };
+    }
+
+    function setTargetFrequency(freq, fromSlider) {
+      targetFreq = freq;
+      isPresetGlide = !fromSlider && !prefersReducedMotion;
+      if (fromSlider || prefersReducedMotion) {
+        smoothFreq = freq;
+      }
+
+      const res = evaluateStationAt(freq);
+      targetStrength = res.strength;
+      targetModRate = res.mod;
+
+      if (res.locked) {
+        badgeEl.textContent = 'Locked · ' + res.locked.name;
+        badgeEl.classList.add('locked');
+      } else if (res.strength > 0.28) {
+        badgeEl.textContent = 'Weak carrier';
+        badgeEl.classList.remove('locked');
+      } else {
+        badgeEl.textContent = 'Off-station static';
+        badgeEl.classList.remove('locked');
+      }
+
+      presetBtns.forEach(btn => {
+        btn.classList.toggle('active', Math.abs(Number(btn.dataset.freq) - freq) <= 4);
+      });
+    }
+
+    function tuneTo(freq) {
+      setTargetFrequency(freq, false);
+    }
+
+    sliderEl.addEventListener('input', e => setTargetFrequency(Number(e.target.value), true));
+    setTargetFrequency(819, true);
+
+    function selectStage(key, btnEl) {
+      const s = stages[key];
+      currentMode = s.mode;
+      targetAmp = s.ampTarget;
+
+      document.querySelectorAll('.stage-tab').forEach(b => b.classList.remove('active'));
+      if (btnEl) {
+        btnEl.classList.add('active');
+        syncPill('stage-pill', btnEl);
+      }
+
+      const metaEl = document.getElementById('panel-meta');
+      const descEl = document.getElementById('stage-desc');
+      metaEl.classList.add('switching');
+      descEl.classList.add('switching');
+
+      setTimeout(() => {
+        document.getElementById('scope-tp').textContent = s.tp;
+        document.getElementById('scope-scale').textContent = s.scale;
+        descEl.innerHTML = s.html;
+        metaEl.classList.remove('switching');
+        descEl.classList.remove('switching');
+      }, prefersReducedMotion ? 0 : 140);
+
+      document.getElementById('wave-canvas').style.display = s.mode === 'leds' ? 'none' : 'block';
+      document.getElementById('led-stage').style.display = s.mode === 'leds' ? 'flex' : 'none';
+    }
+
+    // ===== 3. Damped 60fps Scope Canvas & LED Meter Loop =====
+    const canvas = document.getElementById('wave-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function animateScope() {
+      phase += 0.045;
+
+      // Damped spring-like interpolation for frequency, signal strength, modulation & amplitude
+      const lerpFactor = prefersReducedMotion ? 1 : 0.14;
+      smoothFreq += (targetFreq - smoothFreq) * lerpFactor;
+      if (Math.abs(targetFreq - smoothFreq) < 0.25) {
+        smoothFreq = targetFreq;
+        isPresetGlide = false;
+      }
+
+      if (isPresetGlide) {
+        sliderEl.value = Math.round(smoothFreq);
+      }
+      freqDisplayEl.textContent = Math.round(smoothFreq) + ' kHz';
+
+      const liveEval = evaluateStationAt(smoothFreq);
+      smoothStrength += (liveEval.strength - smoothStrength) * 0.14;
+      smoothModRate += (liveEval.mod - smoothModRate) * 0.12;
+      smoothAmp += (targetAmp - smoothAmp) * 0.16;
+
+      if (currentMode === 'leds') {
+        const flutter = Math.sin(phase * 1.4) * 0.035;
+        const lvl = Math.max(0, (smoothStrength + flutter) * 4.4);
+        document.getElementById('ld1').className = 'led-orb' + (lvl > 0.55 ? ' on-g' : '');
+        document.getElementById('ld2').className = 'led-orb' + (lvl > 1.50 ? ' on-g' : '');
+        document.getElementById('ld3').className = 'led-orb' + (lvl > 2.55 ? ' on-y' : '');
+        document.getElementById('ld4').className = 'led-orb' + (lvl > 3.50 ? ' on-r' : '');
+      } else {
+        const w = canvas.width, h = canvas.height, mid = h / 2;
+        ctx.fillStyle = '#E4E2D0';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(32, 59, 48, 0.12)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x <= w; x += 65) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = 0; y <= h; y += 31) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+        const carrier = 0.32 + ((smoothFreq - 560) / 1240) * 0.36;
+        const noise = (1 - smoothStrength) * 8;
+
+        ctx.beginPath();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = currentMode === 'audio' ? '#203B30' : '#B64E38';
+        for (let x = 0; x < w; x++) {
+          const t = (x / w) * Math.PI * 5 * smoothModRate;
+          const env = (0.55 + 0.45 * Math.sin(t - phase * 0.7)) * smoothStrength;
+          const jit = (Math.sin(x * 1.9 + phase * 11) * Math.cos(x * 0.7 - phase * 7)) * noise;
+          let y = mid;
+          if (currentMode === 'am_weak') y = mid - Math.sin(x * carrier - phase * 2.1) * env * smoothAmp + jit * 0.45;
+          else if (currentMode === 'am_strong') y = mid - Math.sin(x * carrier - phase * 2.1) * env * smoothAmp + jit;
+          else if (currentMode === 'envelope') y = h - 20 - env * smoothAmp + jit * 0.5;
+          else if (currentMode === 'audio') y = mid - Math.sin(t - phase * 0.7) * smoothAmp * smoothStrength + jit * 1.1;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      requestAnimationFrame(animateScope);
+    }
+    animateScope();
+
+    // ===== 4. Smooth Video Reel Switcher =====
+    function switchReel(src, caption, btnEl) {
+      const v = document.getElementById('main-reel');
+      const cap = document.getElementById('reel-caption');
+      document.querySelectorAll('.reel-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) {
+        btnEl.classList.add('active');
+        syncPill('reel-pill', btnEl);
+      }
+
+      v.classList.add('fading');
+      cap.style.opacity = '0';
+      setTimeout(() => {
+        const useWebm = !!v.canPlayType('video/webm; codecs="vp8, vorbis"');
+        const targetSrc = useWebm ? src.replace(/\.mp4$/i, '.webm') : src;
+        v.pause();
+        v.src = targetSrc;
+        v.load();
+        v.play().catch(() => {});
+        cap.textContent = caption;
+        v.classList.remove('fading');
+        cap.style.opacity = '1';
+      }, prefersReducedMotion ? 0 : 160);
+    }
+
+    // ===== 5. Sticky Navbar Shadow & Sliding Active Indicator =====
+    const topbarEl = document.getElementById('topbar');
+    const navLinks = Array.from(document.querySelectorAll('#nav-links a'));
+    const navIndicator = document.getElementById('nav-indicator');
+    const sections = ['console', 'm1', 'm2', 'm3', 'm4', 'blueprint', 'team'].map(id => document.getElementById(id)).filter(Boolean);
+
+    function updateNavIndicator() {
+      const activeLink = document.querySelector('#nav-links a.active');
+      if (!navIndicator) return;
+      if (!activeLink) {
+        navIndicator.style.opacity = '0';
+        return;
+      }
+      navIndicator.style.opacity = '1';
+      navIndicator.style.width = activeLink.offsetWidth + 'px';
+      navIndicator.style.transform = `translateX(${activeLink.offsetLeft}px)`;
+    }
+
+    function onScroll() {
+      const y = window.scrollY || document.documentElement.scrollTop;
+      topbarEl.classList.toggle('scrolled', y > 16);
+
+      let activeId = '';
+      for (const sec of sections) {
+        if (sec.getBoundingClientRect().top <= 170) activeId = sec.id;
+      }
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + activeId));
+      updateNavIndicator();
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    // ===== 6. Smooth Collapsible Lab Tables Drawer =====
+    const drawerEl = document.getElementById('tables-drawer');
+    const drawerBody = document.getElementById('drawer-body');
+    const drawerLabel = document.getElementById('drawer-label');
+    if (drawerEl && drawerBody) {
+      const summaryEl = drawerEl.querySelector('summary');
+      let drawerAnim = null;
+
+      summaryEl.addEventListener('click', e => {
+        if (prefersReducedMotion || !drawerBody.animate) {
+          setTimeout(() => { drawerLabel.textContent = drawerEl.open ? 'Hide' : 'Show'; }, 0);
+          return;
+        }
+        e.preventDefault();
+        if (drawerAnim) drawerAnim.cancel();
+
+        if (!drawerEl.open) {
+          drawerEl.open = true;
+          drawerLabel.textContent = 'Hide';
+          const endH = drawerBody.offsetHeight;
+          drawerAnim = drawerBody.animate(
+            [{ height: '0px', opacity: 0 }, { height: endH + 'px', opacity: 1 }],
+            { duration: 340, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+          );
+          drawerAnim.onfinish = () => { drawerAnim = null; };
+        } else {
+          drawerLabel.textContent = 'Show';
+          const startH = drawerBody.offsetHeight;
+          drawerAnim = drawerBody.animate(
+            [{ height: startH + 'px', opacity: 1 }, { height: '0px', opacity: 0 }],
+            { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+          );
+          drawerAnim.onfinish = () => {
+            drawerEl.open = false;
+            drawerAnim = null;
+          };
+        }
+      });
+    }
+
+    // ===== 7. Sequential LED Climb Pulse on M4 Scroll =====
+    function triggerThresholdClimb() {
+      if (prefersReducedMotion) return;
+      const dots = document.querySelectorAll('#threshold-grid .led-dot');
+      dots.forEach((dot, idx) => {
+        const cls = dot.dataset.pulse;
+        setTimeout(() => {
+          dot.classList.add(cls);
+          setTimeout(() => dot.classList.remove(cls), 520);
+        }, 160 + idx * 140);
+      });
+    }
+
+    // ===== 8. GSAP + ScrollTrigger Entrance & Scroll Choreographies =====
+    function initAnimations() {
+      refreshAllPills();
+      onScroll();
+
+      if (prefersReducedMotion) return;
+
+      if (window.gsap && window.ScrollTrigger) {
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Hero staggered entrance
+        gsap.from('.hero-anim', {
+          y: 22,
+          opacity: 0,
+          duration: 0.78,
+          stagger: 0.09,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity'
+        });
+
+        // Each section's header + staggered content cards/images
+        document.querySelectorAll('main section').forEach(sec => {
+          const headParts = sec.querySelectorAll('.sec-label, .sec-head h2');
+          if (headParts.length) {
+            gsap.from(headParts, {
+              y: 18,
+              opacity: 0,
+              duration: 0.65,
+              stagger: 0.07,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity',
+              scrollTrigger: {
+                trigger: sec,
+                start: 'top 85%',
+                once: true
+              }
+            });
+          }
+
+          const items = sec.querySelectorAll('.anim-item');
+          if (items.length) {
+            gsap.from(items, {
+              y: 24,
+              opacity: 0,
+              scale: 0.985,
+              duration: 0.72,
+              stagger: 0.085,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity',
+              scrollTrigger: {
+                trigger: sec,
+                start: 'top 80%',
+                once: true,
+                onEnter: () => {
+                  if (sec.id === 'm4') triggerThresholdClimb();
+                }
+              }
+            });
+          }
+
+          // Gentle parallax drift on ghost circuit watermark (#2)
+          const wm = sec.querySelector('.bg-watermark');
+          if (wm) {
+            gsap.fromTo(wm, { y: -28 }, {
+              y: 28,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: sec,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 1.1
+              }
+            });
+          }
+        });
+      } else {
+        // Offline IntersectionObserver fallback
+        const targets = document.querySelectorAll('.hero-anim, .sec-head, .anim-item');
+        targets.forEach(el => el.classList.add('fallback-hidden'));
+        const io = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('fallback-visible');
+              if (entry.target.closest && entry.target.closest('#m4')) triggerThresholdClimb();
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.1 });
+        targets.forEach(el => io.observe(el));
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initAnimations);
+
+    // ===== 9. Animated Lightbox & 300 DPI Schematic PNG Export =====
+    let lbZoom = 82;
+    function openSchematicLightbox() {
+      document.getElementById('lb-title').textContent = 'RX-03 MK-II Complete Schematic (28.5 × 12.5 cm)';
+      document.getElementById('lb-img').src = 'images/rx03-full-schematic.svg';
+      lbZoom = 90;
+      document.getElementById('lb-img').style.width = lbZoom + 'vw';
+      document.getElementById('lightbox').classList.add('open');
+    }
+    function openLightboxImg(el) {
+      const img = el.querySelector('img');
+      if (!img) return;
+      document.getElementById('lb-title').textContent = img.alt || 'Photo';
+      document.getElementById('lb-img').src = img.src;
+      lbZoom = 72;
+      document.getElementById('lb-img').style.width = lbZoom + 'vw';
+      document.getElementById('lightbox').classList.add('open');
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+    function zoomLB(d) {
+      lbZoom = Math.min(260, Math.max(35, lbZoom + d));
+      document.getElementById('lb-img').style.width = lbZoom + 'vw';
+    }
+    function resetLB() {
+      lbZoom = 82;
+      document.getElementById('lb-img').style.width = lbZoom + 'vw';
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+    function downloadSchematicPNG() {
+      const img = new Image();
+      img.onload = function () {
+        const c = document.createElement('canvas');
+        c.width = 3366; c.height = 1476;
+        const g = c.getContext('2d');
+        g.fillStyle = '#f4f3ec';
+        g.fillRect(0, 0, c.width, c.height);
+        g.drawImage(img, 0, 0, c.width, c.height);
+        const a = document.createElement('a');
+        a.href = c.toDataURL('image/png');
+        a.download = 'RX03_Back_Panel_Schematic_28.5x12.5cm_300DPI.png';
+        a.click();
+      };
+      img.src = 'images/rx03-full-schematic.svg';
+    }
+  </script>
+</body>
+</html>
