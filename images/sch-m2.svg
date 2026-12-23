@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" width="600" height="320">
+  <rect width="600" height="320" rx="8" fill="#F8F4EA"/>
+  <g stroke="#203B30" stroke-opacity="0.06" stroke-width="1">
+    <path d="M0 40H600 M0 80H600 M0 120H600 M0 160H600 M0 200H600 M0 240H600 M0 280H600"/>
+    <path d="M40 0V320 M80 0V320 M120 0V320 M160 0V320 M200 0V320 M240 0V320 M280 0V320 M320 0V320 M360 0V320 M400 0V320 M440 0V320 M480 0V320 M520 0V320 M560 0V320"/>
+  </g>
+  <text x="20" y="28" font-family="ui-monospace,Consolas,monospace" font-size="11" font-weight="700" fill="#B64E38" letter-spacing="1.2">M2 · BOARD 1′ RF AMP (Q1/Q2) &amp; PRE-BIASED DETECTOR</text>
+  <text x="580" y="28" text-anchor="end" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#5A6E63">4.5 V (3×AA) · 742× @ 531 kHz</text>
+  <line x1="20" y1="38" x2="580" y2="38" stroke="#C0C1B3" stroke-width="1"/>
+
+  <g stroke="#203B30" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- +4.5V Supply Rail -->
+    <line x1="120" y1="68" x2="365" y2="68" stroke="#B64E38" stroke-width="2.2"/>
+    <!-- GND Rail -->
+    <line x1="40" y1="262" x2="540" y2="262"/>
+
+    <!-- IN + 100nF coupling cap -->
+    <line x1="42" y1="195" x2="76" y2="195"/>
+    <line x1="76" y1="181" x2="76" y2="209" stroke-width="2.4"/>
+    <line x1="86" y1="181" x2="86" y2="209" stroke-width="2.4"/>
+    <line x1="86" y1="195" x2="142" y2="195"/>
+
+    <!-- Q1 (2N3904) -->
+    <circle cx="158" cy="195" r="22" stroke="#203B30" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <line x1="146" y1="181" x2="146" y2="209" stroke-width="2.8"/>
+    <line x1="146" y1="188" x2="168" y2="174"/>
+    <line x1="146" y1="202" x2="168" y2="216"/>
+    <polygon points="166,215 157,214 161,207" fill="#203B30"/>
+    <line x1="168" y1="216" x2="168" y2="262"/>
+    <!-- Q1 Rc (2k) -->
+    <line x1="168" y1="68" x2="168" y2="92"/>
+    <polyline points="168,92 161,98 175,106 161,114 175,122 161,130 168,136"/>
+    <line x1="168" y1="136" x2="168" y2="174"/>
+    <!-- Q1 Rf (100k C-B) -->
+    <polyline points="168,154 114,154 114,195" stroke="#5A6E63" stroke-width="1.5"/>
+
+    <!-- Interstage 100nF -->
+    <line x1="168" y1="154" x2="215" y2="154"/>
+    <line x1="215" y1="141" x2="215" y2="167" stroke-width="2.4"/>
+    <line x1="225" y1="141" x2="225" y2="167" stroke-width="2.4"/>
+    <polyline points="225,154 252,154 252,195 292,195"/>
+
+    <!-- Q2 (2N3904) -->
+    <circle cx="308" cy="195" r="22" stroke="#203B30" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <line x1="296" y1="181" x2="296" y2="209" stroke-width="2.8"/>
+    <line x1="296" y1="188" x2="318" y2="174"/>
+    <line x1="296" y1="202" x2="318" y2="216"/>
+    <polygon points="316,215 307,214 311,207" fill="#203B30"/>
+    <line x1="318" y1="216" x2="318" y2="262"/>
+    <!-- Q2 Rc (2k) -->
+    <line x1="318" y1="68" x2="318" y2="92"/>
+    <polyline points="318,92 311,98 325,106 311,114 325,122 311,130 318,136"/>
+    <line x1="318" y1="136" x2="318" y2="174"/>
+    <!-- Q2 Rf (100k C-B) -->
+    <polyline points="318,154 268,154 268,195" stroke="#5A6E63" stroke-width="1.5"/>
+
+    <!-- TP2 to Pre-Biased 1N4148 -->
+    <line x1="318" y1="154" x2="386" y2="154"/>
+    <polygon points="386,144 386,164 410,154" fill="#B64E38" stroke="#B64E38" stroke-width="1.6"/>
+    <line x1="412" y1="143" x2="412" y2="165" stroke="#B64E38" stroke-width="2.2"/>
+    <line x1="412" y1="154" x2="508" y2="154"/>
+
+    <!-- 3.3 nF & 15 kOhm to GND -->
+    <line x1="448" y1="154" x2="448" y2="200"/>
+    <line x1="435" y1="200" x2="461" y2="200" stroke-width="2.4"/>
+    <line x1="435" y1="210" x2="461" y2="210" stroke-width="2.4"/>
+    <line x1="448" y1="210" x2="448" y2="262"/>
+
+    <line x1="490" y1="154" x2="490" y2="184"/>
+    <polyline points="490,184 483,190 497,198 483,206 497,214 483,222 490,228"/>
+    <line x1="490" y1="228" x2="490" y2="262"/>
+
+    <!-- 1 uF Audio Coupling Cap to OUT -->
+    <line x1="508" y1="154" x2="508" y2="112"/>
+    <line x1="508" y1="112" x2="528" y2="112"/>
+    <line x1="528" y1="100" x2="528" y2="124" stroke-width="2.4"/>
+    <line x1="538" y1="100" x2="538" y2="124" stroke-width="2.4"/>
+    <line x1="538" y1="112" x2="560" y2="112"/>
+    <!-- LEVEL tap -->
+    <line x1="508" y1="154" x2="560" y2="154"/>
+  </g>
+
+  <!-- Dots -->
+  <circle cx="42" cy="195" r="4" fill="#B64E38"/>
+  <circle cx="168" cy="154" r="3.5" fill="#203B30"/>
+  <circle cx="318" cy="154" r="4" fill="#B64E38"/>
+  <circle cx="448" cy="154" r="3" fill="#203B30"/>
+  <circle cx="490" cy="154" r="3" fill="#203B30"/>
+  <circle cx="560" cy="112" r="4" fill="#B64E38"/>
+  <circle cx="560" cy="154" r="4" fill="#203B30"/>
+
+  <!-- Labels -->
+  <g font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#203B30">
+    <text x="120" y="60" font-weight="700" fill="#B64E38">+4.5 V RAIL (100 nF DECOUPLED)</text>
+    <text x="22" y="186" font-weight="700" fill="#B64E38">IN</text>
+    <text x="20" y="212" font-size="9" fill="#5A6E63">6T link</text>
+    <text x="180" y="114" fill="#5A6E63">2kΩ</text>
+    <text x="118" y="148" font-size="9" fill="#5A6E63">100k</text>
+    <text x="184" y="206" font-weight="700">Q1</text>
+    <text x="184" y="218" font-size="9" fill="#5A6E63">1.18 V</text>
+
+    <text x="330" y="114" fill="#5A6E63">2kΩ</text>
+    <text x="272" y="148" font-size="9" fill="#5A6E63">100k</text>
+    <text x="334" y="206" font-weight="700">Q2</text>
+    <text x="334" y="218" font-size="9" fill="#5A6E63">1.30 V</text>
+    <text x="348" y="146" font-weight="700" fill="#B64E38">TP2</text>
+    <text x="398" y="138" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B64E38">1N4148</text>
+    <text x="430" y="210" text-anchor="end" font-size="9" fill="#5A6E63">3.3n</text>
+    <text x="502" y="210" font-size="9" fill="#5A6E63">15k</text>
+
+    <text x="533" y="94" text-anchor="middle" font-size="9" fill="#5A6E63">1 µF</text>
+    <text x="566" y="116" font-weight="700" fill="#B64E38">OUT</text>
+    <text x="566" y="158" font-weight="700">LVL</text>
+    <text x="535" y="172" font-size="9" fill="#5A6E63">0.73 V</text>
+    <text x="290" y="286" text-anchor="middle" font-size="10" fill="#5A6E63">GND · Isolated 3×AA Pack (I = 2.23 mA)</text>
+  </g>
+</svg>

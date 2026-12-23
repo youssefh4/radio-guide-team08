@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" width="600" height="320">
+  <rect width="600" height="320" rx="8" fill="#F8F4EA"/>
+  <g stroke="#203B30" stroke-opacity="0.06" stroke-width="1">
+    <path d="M0 40H600 M0 80H600 M0 120H600 M0 160H600 M0 200H600 M0 240H600 M0 280H600"/>
+    <path d="M40 0V320 M80 0V320 M120 0V320 M160 0V320 M200 0V320 M240 0V320 M280 0V320 M320 0V320 M360 0V320 M400 0V320 M440 0V320 M480 0V320 M520 0V320 M560 0V320"/>
+  </g>
+  <text x="20" y="28" font-family="ui-monospace,Consolas,monospace" font-size="11" font-weight="700" fill="#B64E38" letter-spacing="1.2">M4 · 4-LED SIGNAL METER (LM358 + LM339)</text>
+  <text x="580" y="28" text-anchor="end" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#5A6E63">6 V Audio Header · Gain ×11</text>
+  <line x1="20" y1="38" x2="580" y2="38" stroke="#C0C1B3" stroke-width="1"/>
+
+  <g stroke="#203B30" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- GND Rail -->
+    <line x1="30" y1="274" x2="565" y2="274"/>
+
+    <!-- LEVEL -> 100k / 1uF RC filter -->
+    <line x1="30" y1="115" x2="56" y2="115"/>
+    <polyline points="56,115 62,108 70,122 78,108 86,122 92,115"/>
+    <line x1="92" y1="115" x2="155" y2="115"/>
+    <line x1="118" y1="115" x2="118" y2="155"/>
+    <line x1="106" y1="155" x2="130" y2="155" stroke-width="2.4"/>
+    <line x1="106" y1="164" x2="130" y2="164" stroke-width="2.4"/>
+    <line x1="118" y1="164" x2="118" y2="274"/>
+
+    <!-- Red LED 1.80 V Reference + Zero Pot -> VZ -->
+    <rect x="42" y="196" width="84" height="58" rx="4" fill="#E4E2D0" stroke="#B64E38" stroke-width="1.4"/>
+    <line x1="126" y1="224" x2="140" y2="224"/>
+    <polyline points="140,224 140,152 155,152"/>
+
+    <!-- LM358 Diff Amp (x11) -->
+    <polygon points="155,94 155,176 238,135" fill="#E4E2D0" stroke="#203B30" stroke-width="2"/>
+    <line x1="238" y1="135" x2="310" y2="135" stroke="#B64E38" stroke-width="2.2"/>
+
+    <!-- vM Bus to LM339 -->
+    <rect x="310" y="76" width="112" height="162" rx="5" fill="#E4E2D0" stroke="#203B30" stroke-width="2"/>
+    <!-- 5-Resistor Ladder on left/bottom of LM339 -->
+    <line x1="274" y1="68" x2="274" y2="274" stroke="#5A6E63" stroke-width="1.6" stroke-dasharray="4 3"/>
+    <line x1="274" y1="98" x2="310" y2="98" stroke="#5A6E63"/>
+    <line x1="274" y1="136" x2="310" y2="136" stroke="#5A6E63"/>
+    <line x1="274" y1="174" x2="310" y2="174" stroke="#5A6E63"/>
+    <line x1="274" y1="212" x2="310" y2="212" stroke="#5A6E63"/>
+
+    <!-- 4 Comparator Outputs -> 4 LEDs + 1k to +6V -->
+    <line x1="422" y1="98" x2="495" y2="98"/>
+    <line x1="422" y1="136" x2="495" y2="136"/>
+    <line x1="422" y1="174" x2="495" y2="174"/>
+    <line x1="422" y1="212" x2="495" y2="212"/>
+    <line x1="538" y1="74" x2="538" y2="212" stroke="#B64E38" stroke-width="2"/>
+    <line x1="513" y1="98" x2="538" y2="98"/>
+    <line x1="513" y1="136" x2="538" y2="136"/>
+    <line x1="513" y1="174" x2="538" y2="174"/>
+    <line x1="513" y1="212" x2="538" y2="212"/>
+  </g>
+
+  <!-- 4 Colored LEDs -->
+  <circle cx="504" cy="98" r="9" fill="#B64E38" stroke="#203B30" stroke-width="1.5"/>
+  <circle cx="504" cy="136" r="9" fill="#DFAC44" stroke="#203B30" stroke-width="1.5"/>
+  <circle cx="504" cy="174" r="9" fill="#203B30" stroke="#203B30" stroke-width="1.5"/>
+  <circle cx="504" cy="212" r="9" fill="#203B30" stroke="#203B30" stroke-width="1.5"/>
+  <circle cx="30" cy="115" r="4" fill="#B64E38"/>
+
+  <g font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="#203B30">
+    <text x="16" y="104" font-weight="700" fill="#B64E38">LEVEL</text>
+    <text x="74" y="100" text-anchor="middle" fill="#5A6E63">100k</text>
+    <text x="102" y="164" text-anchor="end" fill="#5A6E63">1µF</text>
+
+    <text x="84" y="216" text-anchor="middle" font-weight="700" fill="#B64E38">RED LED</text>
+    <text x="84" y="230" text-anchor="middle" font-size="9" fill="#5A6E63">1.80 V Ref</text>
+    <text x="84" y="244" text-anchor="middle" font-size="9" fill="#5A6E63">+ 10k Zero</text>
+
+    <text x="184" y="139" text-anchor="middle" font-weight="700">LM358</text>
+    <text x="184" y="151" text-anchor="middle" font-size="8.5" fill="#5A6E63">×11 Diff</text>
+    <text x="256" y="127" font-weight="700" fill="#B64E38">vM</text>
+
+    <text x="274" y="60" text-anchor="middle" font-size="9" fill="#5A6E63">5-R Ladder</text>
+    <text x="266" y="102" text-anchor="end" font-size="8.5" fill="#5A6E63">T4 3.26V</text>
+    <text x="266" y="140" text-anchor="end" font-size="8.5" fill="#5A6E63">T3 1.69V</text>
+    <text x="266" y="178" text-anchor="end" font-size="8.5" fill="#5A6E63">T2 0.81V</text>
+    <text x="266" y="216" text-anchor="end" font-size="8.5" fill="#5A6E63">T1 0.40V</text>
+
+    <text x="366" y="148" text-anchor="middle" font-weight="700" font-size="11">LM339</text>
+    <text x="366" y="163" text-anchor="middle" font-size="9" fill="#5A6E63">Quad Comp</text>
+    <text x="366" y="177" text-anchor="middle" font-size="8.5" fill="#5A6E63">V+=P3 · G=P12</text>
+
+    <text x="456" y="92" text-anchor="middle" font-size="8.5" fill="#5A6E63">+278mV</text>
+    <text x="456" y="130" text-anchor="middle" font-size="8.5" fill="#5A6E63">+136mV</text>
+    <text x="456" y="168" text-anchor="middle" font-size="8.5" fill="#5A6E63">+55mV</text>
+    <text x="456" y="206" text-anchor="middle" font-size="8.5" fill="#5A6E63">+18mV</text>
+
+    <text x="538" y="66" text-anchor="middle" font-weight="700" fill="#B64E38">+6 V (1k×4)</text>
+    <text x="550" y="102" font-weight="700">L4</text>
+    <text x="550" y="140" font-weight="700">L3</text>
+    <text x="550" y="178" font-weight="700">L2</text>
+    <text x="550" y="216" font-weight="700">L1</text>
+
+    <text x="300" y="296" text-anchor="middle" font-size="10" fill="#5A6E63">GND · Ladder Bottom Bonded to 6 V GND (τ = 0.1 s)</text>
+  </g>
+</svg>
